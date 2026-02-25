@@ -1,5 +1,7 @@
 # 界面骨架规范（目标 1）
 
+> 状态：已完成并进入维护阶段。当前功能迭代请同时参考 `spec/step1-migration-status.md` 与 `spec/implementation-checklist.md`。
+
 ## 1. 目标
 
 基于以下技术栈，建立一个可运行的桌面应用界面骨架：

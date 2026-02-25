@@ -1,4 +1,4 @@
-# 实施清单（目标 1）
+# 实施清单（目标 1 + 目标 2）
 
 ## A. 依赖层
 
@@ -55,3 +55,27 @@
 ## 偏差记录
 
 1. `uv run python main.py` 会进入 GUI 事件循环并持续运行，本次在自动化验证中使用了“创建窗口后定时退出”的冒烟脚本进行等效验证。
+
+## H. 目标 2 / Step-1（代码迁移与解耦）
+
+1. [x] 在 `pyproject.toml` 中补充 `h5py` 与 `numpy` 依赖
+2. [x] 新增 `src/py_h5_data_ui/services/` 包
+3. [x] 新增 `file_scan_service.py`（按目录扫描 `.h5`，支持递归）
+4. [x] 新增 `h5_thumbnail_service.py`（主/备 dataset 回退缩略图）
+5. [x] 新增 `h5_meta_service.py`（读取 `Parameters/ModeParameters`）
+6. [x] 新增 `settings_service.py`（缩略图 dataset 配置持久化）
+7. [x] 新增 `src/py_h5_data_ui/widgets/` 包
+8. [x] 新增 `h5_file_card.py`（去患者字段卡片）
+9. [x] 改造 `pages/viewer_page.py`（路径扫描 + 递归 + 卡片渲染）
+10. [x] 改造 `pages/config_page.py`（主/备 dataset 配置项）
+11. [x] 验证 `compileall src` 通过
+12. [x] 验证窗口冒烟测试通过（自动退出）
+13. [x] 确认未引入 `appState`/患者数据库/采集线程耦合
+
+## I. 目标 2 / Step-1 未完成项（进入下一步）
+
+1. [ ] 接入 `octploter.ImagePlotter` 打开卡片对应数据
+2. [ ] 在 Viewer 中接入 `qfluentwidgets` `SpinBox` 翻页控制
+3. [ ] 将“打开卡片”从占位提示升级为真实图像显示
+4. [ ] 评估并实现大目录异步扫描（避免 UI 阻塞）
+5. [ ] 补充针对 services 的最小自动化测试
