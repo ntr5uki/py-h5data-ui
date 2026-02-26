@@ -72,10 +72,17 @@
 12. [x] 验证窗口冒烟测试通过（自动退出）
 13. [x] 确认未引入 `appState`/患者数据库/采集线程耦合
 
-## I. 目标 2 / Step-1 未完成项（进入下一步）
+## I. 目标 2 / Step-2（Viewer 打开与交互）
 
-1. [ ] 接入 `octploter.ImagePlotter` 打开卡片对应数据
-2. [ ] 在 Viewer 中接入 `qfluentwidgets` `SpinBox` 翻页控制
-3. [ ] 将“打开卡片”从占位提示升级为真实图像显示
-4. [ ] 评估并实现大目录异步扫描（避免 UI 阻塞）
-5. [ ] 补充针对 services 的最小自动化测试
+1. [x] 接入 `octploter.ImagePlotter` 打开卡片对应数据
+2. [x] 在 Viewer 中接入 `qfluentwidgets` `SpinBox` 翻页控制
+3. [x] 将“打开卡片”从占位提示升级为真实图像显示
+4. [x] 评估并实现大目录异步扫描（避免 UI 阻塞）
+5. [x] 补充针对 services 的最小自动化测试
+
+## J. Step-2 验证记录
+
+1. [x] `uv run python -m compileall src` 通过
+2. [x] `uv run python -m unittest discover -s tests -v` 通过
+3. [x] `ViewerPage` 可正常实例化并触发异步扫描流程
+4. [x] `OctPlotterController` 在具备 `octploter` 环境时可用；缺失依赖时有可读错误提示
