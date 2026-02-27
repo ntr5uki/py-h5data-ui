@@ -1,9 +1,10 @@
+from PySide6.QtCore import Slot
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication
 from qfluentwidgets import MSFluentWindow, NavigationItemPosition
 from qfluentwidgets import FluentIcon as FIF
 
-from py_h5_data_ui.pages import ConfigPage, HomePage, ViewerPage
+from py_h5_data_ui.pages import ConfigPage, HomePage, PreviewPage, ViewerPage
 
 
 class MainWindow(MSFluentWindow):
@@ -12,17 +13,23 @@ class MainWindow(MSFluentWindow):
     def __init__(self) -> None:
         super().__init__()
         self._init_pages()
+        self._connect_signals()
         self._init_navigation()
         self._init_window()
 
     def _init_pages(self) -> None:
         self.home_page = HomePage(self)
         self.viewer_page = ViewerPage(self)
+        self.preview_page = PreviewPage(self)
         self.config_page = ConfigPage(self)
+
+    def _connect_signals(self) -> None:
+        self.viewer_page.sig_preview_requested.connect(self._open_preview_for_file)
 
     def _init_navigation(self) -> None:
         self.addSubInterface(self.home_page, FIF.HOME, "Home", FIF.HOME_FILL)
         self.addSubInterface(self.viewer_page, FIF.APPLICATION, "Viewer")
+        self.addSubInterface(self.preview_page, FIF.VIEW, "Preview")
         self.addSubInterface(
             self.config_page,
             FIF.SETTING,
@@ -44,3 +51,7 @@ class MainWindow(MSFluentWindow):
                 desktop.height() // 2 - self.height() // 2,
             )
 
+    @Slot(str)
+    def _open_preview_for_file(self, file_path: str) -> None:
+        self.switchTo(self.preview_page)
+        self.preview_page.open_file(file_path)

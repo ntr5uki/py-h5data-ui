@@ -13,15 +13,10 @@ from qfluentwidgets import (
     PrimaryPushButton,
     PushButton,
     ScrollArea,
-    SpinBox,
-    StrongBodyLabel,
 )
 
-from py_h5_data_ui.controllers import OctPlotterController
 from py_h5_data_ui.services import (
-    DEFAULT_VIEWER_DATASET,
     create_thumbnail_from_h5,
-    load_viewer_volume,
     load_settings,
     read_mode_info,
     scan_h5_files,
@@ -65,21 +60,20 @@ class _ScanWorker(QRunnable):
 
 
 class ViewerPage(BasePage):
+    sig_preview_requested = Signal(str)
+
     def __init__(self, parent=None) -> None:
         super().__init__(
             route_key="viewer",
             title="Viewer",
-            description="Scan H5 files from a folder path and preview them as cards.",
+            description="Scan H5 files and request in-app preview in Preview page.",
             parent=parent,
         )
 
         self._thread_pool = QThreadPool.globalInstance()
         self._scan_running = False
-        self._current_file_path = ""
-        self._plotter_controller = OctPlotterController()
 
         self._build_ui()
-        self._update_plotter_availability_hint()
         self._on_scan_clicked()
 
     def _build_ui(self) -> None:
@@ -109,25 +103,8 @@ class ViewerPage(BasePage):
         self.status_label = CaptionLabel("Idle")
         self.status_label.setWordWrap(True)
 
-        self.plot_dataset_input = LineEdit(self.content_container)
-        self.plot_dataset_input.setText(DEFAULT_VIEWER_DATASET)
-        self.plot_dataset_input.setPlaceholderText(DEFAULT_VIEWER_DATASET)
-
-        self.page_spinbox = SpinBox(self.content_container)
-        self.page_spinbox.setRange(0, 0)
-        self.page_spinbox.setEnabled(False)
-        self.page_spinbox.valueChanged.connect(self._on_page_changed)
-        self.page_total_label = CaptionLabel("/ 0", self.content_container)
-        self.open_hint = BodyLabel("Open one card to start ImagePlotter preview.")
+        self.open_hint = BodyLabel("Open one card to request preview in the Preview page.")
         self.open_hint.setWordWrap(True)
-
-        plot_toolbar = QHBoxLayout()
-        plot_toolbar.setSpacing(8)
-        plot_toolbar.addWidget(StrongBodyLabel("Plot dataset", self.content_container))
-        plot_toolbar.addWidget(self.plot_dataset_input, 1)
-        plot_toolbar.addWidget(CaptionLabel("Page", self.content_container))
-        plot_toolbar.addWidget(self.page_spinbox)
-        plot_toolbar.addWidget(self.page_total_label)
 
         self.scroll_area = ScrollArea(self.content_container)
         self.scroll_area.setWidgetResizable(True)
@@ -143,7 +120,6 @@ class ViewerPage(BasePage):
 
         layout.addLayout(toolbar)
         layout.addWidget(self.status_label, 0, Qt.AlignTop)
-        layout.addLayout(plot_toolbar)
         layout.addWidget(self.open_hint, 0, Qt.AlignTop)
         layout.addWidget(self.scroll_area, 1)
 
@@ -224,57 +200,6 @@ class ViewerPage(BasePage):
                 widget.deleteLater()
 
     def _on_open_h5(self, file_path: str) -> None:
-        self._current_file_path = file_path
-        dataset_path = self.plot_dataset_input.text().strip() or DEFAULT_VIEWER_DATASET
-
-        if not self._plotter_controller.is_available():
-            message = self._plotter_controller.availability_error() or "octploter unavailable."
-            self.open_hint.setText(message)
-            InfoBar.warning(
-                title="Plotter unavailable",
-                content=message,
-                duration=3000,
-                parent=self,
-            )
-            return
-
-        try:
-            volume = load_viewer_volume(file_path, dataset_path=dataset_path)
-            self._plotter_controller.set_volume(volume)
-            self._plotter_controller.show(title=f"{Path(file_path).name} [{dataset_path}]")
-        except (FileNotFoundError, KeyError, OSError, ValueError, RuntimeError) as exc:
-            self.open_hint.setText(str(exc))
-            InfoBar.error(
-                title="Open failed",
-                content=str(exc),
-                duration=3500,
-                parent=self,
-            )
-            return
-
-        self.page_spinbox.blockSignals(True)
-        self.page_spinbox.setRange(0, self._plotter_controller.frame_count - 1)
-        self.page_spinbox.setValue(0)
-        self.page_spinbox.setEnabled(self._plotter_controller.frame_count > 1)
-        self.page_spinbox.blockSignals(False)
-        self.page_total_label.setText(f"/ {self._plotter_controller.frame_count - 1}")
-        self.open_hint.setText(f"Opened: {file_path}")
-        self.status_label.setText(
-            f"ImagePlotter loaded {self._plotter_controller.frame_count} frame(s) from {dataset_path}."
-        )
-
-    def _on_page_changed(self, value: int) -> None:
-        if self._plotter_controller.frame_count <= 0:
-            return
-        self._plotter_controller.set_page(value)
-        self._plotter_controller.refresh()
-        if self._current_file_path:
-            self.open_hint.setText(
-                f"Opened: {self._current_file_path} (page {self._plotter_controller.current_page})"
-            )
-
-    def _update_plotter_availability_hint(self) -> None:
-        if self._plotter_controller.is_available():
-            return
-        message = self._plotter_controller.availability_error() or "octploter unavailable."
-        self.open_hint.setText(message)
+        self.sig_preview_requested.emit(file_path)
+        self.open_hint.setText(f"Requested preview: {file_path}")
+        self.status_label.setText(f"Opening in Preview: {Path(file_path).name}")

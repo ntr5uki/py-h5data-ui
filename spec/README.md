@@ -1,36 +1,24 @@
-# Spec 文档目录
+# Spec 文档目录（2026-02-26 更新）
 
-本目录用于存放项目规范、实施清单、参考映射和阶段进度。
+本目录已切换到“Preview 独立页改造”阶段文档。
 
-## 文档清单
+## 当前有效文档
 
-1. `spec/ui-skeleton-spec.md`  
-   目标 1（界面骨架）产品与工程规范。
-2. `spec/implementation-checklist.md`  
-   目标 1 与目标 2 的执行清单和验收记录。
-3. `spec/reference-map.md`  
-   官方资料与本地模块映射关系。
-4. `spec/step1-migration-status.md`  
-   目标 2 的阶段进度状态（Step-1 完成 + Step-2 实施记录）。
+1. `spec/preview-tab-implementation-plan.md`  
+   本轮功能改造的决策完整实施计划（导航独立 Preview 页、内嵌 pyqtgraph、三维翻页）。
+2. `spec/preview-tab-implementation-checklist.md`  
+   按实施顺序拆分的执行与验收清单。
 
-## 当前阶段状态
+## 历史文档归档
 
-1. 目标 1（UI 骨架）已完成。
-2. 目标 2（文件夹扫描 + 卡片预览 + plotter）正在进行。
-3. 目标 2 的 Step-1（代码迁移与解耦）已完成。
-4. 当前处于目标 2 的 Step-2：Viewer 打开与交互联动阶段。
+旧版规范已归档到：
 
-## 当前阶段范围（目标 2 / Step-2）
+- `spec/archive/2026-02-26-pre-preview-tab/`
 
-1. 在 Viewer 页接入 `octploter` 打开选中 H5 数据。
-2. 使用 `SpinBox` 控制页号并联动 plotter 刷新。
-3. 将扫描流程放入后台线程，减少目录扫描卡顿。
-4. 保持不引入患者数据库、采集线程和全局 `appState` 耦合。
+归档文件包含：
 
-## 更新规则
-
-当出现关键设计或阶段进展变更时，至少同步更新以下文件：
-
-1. `spec/implementation-checklist.md`
-2. `spec/step1-migration-status.md`
-3. 根目录 `README.md`（若运行方式、依赖或目录结构变更）
+1. `spec/archive/2026-02-26-pre-preview-tab/ui-skeleton-spec.md`
+2. `spec/archive/2026-02-26-pre-preview-tab/implementation-checklist.md`
+3. `spec/archive/2026-02-26-pre-preview-tab/reference-map.md`
+4. `spec/archive/2026-02-26-pre-preview-tab/step1-migration-status.md`
+5. `spec/archive/2026-02-26-pre-preview-tab/README.md`
