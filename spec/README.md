@@ -8,6 +8,8 @@
    本轮功能改造的决策完整实施计划（导航独立 Preview 页、内嵌 pyqtgraph、三维翻页）。
 2. `spec/preview-tab-implementation-checklist.md`  
    按实施顺序拆分的执行与验收清单。
+3. `spec/preview-page-v2-enhancement-spec.md`  
+   基于 `plan/preview-page-v2-enhancement-plan.md` 生成的代码生成规范（V2 增强：来源下拉、转置、灰度策略、页面紧凑化）。
 
 ## 历史文档归档
 
