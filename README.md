@@ -5,8 +5,8 @@
 ### 先阅读
 
 1. `spec/README.md`
-2. `spec/preview-tab-implementation-plan.md`
-3. `spec/preview-tab-implementation-checklist.md`
+2. `spec/archive/2026-03-04-preview-tab-completed/preview-tab-implementation-plan.md`
+3. `spec/archive/2026-03-04-preview-tab-completed/preview-tab-implementation-checklist.md`
 
 ### 当前状态
 

@@ -1,11 +1,11 @@
 # Preview 独立页改造执行清单
 
-更新时间：2026-02-26
+更新时间：2026-03-04
 
 ## A. 文档与结构准备
 
 1. [x] 归档旧 `spec` 到 `spec/archive/2026-02-26-pre-preview-tab/`
-2. [x] 新建本轮计划文档 `spec/preview-tab-implementation-plan.md`
+2. [x] 新建并归档本轮计划文档 `spec/archive/2026-03-04-preview-tab-completed/preview-tab-implementation-plan.md`
 3. [x] 更新 `spec/README.md` 指向新文档
 
 ## B. 控制器与测试先行
@@ -37,7 +37,7 @@
 1. [x] 更新 `src/py_h5_data_ui/pages/__init__.py` 导出 `PreviewPage`
 2. [x] 更新 `src/py_h5_data_ui/controllers/__init__.py` 导出新控制器
 3. [x] 更新根 `README.md` 预览行为描述（改为 Preview 页内嵌）
-4. [ ] 补充阶段性状态文档（如需要）
+4. [x] 补充阶段性状态文档：`spec/archive/2026-03-04-preview-tab-completed/final-status.md`
 
 ## F. 验收
 
