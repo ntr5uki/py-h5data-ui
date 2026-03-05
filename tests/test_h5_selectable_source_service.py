@@ -15,7 +15,11 @@ SRC_DIR = PROJECT_ROOT / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from py_h5_data_ui.services import H5SelectableSource, list_h5_selectable_sources
+from py_h5_data_ui.services import (
+    H5SelectableSource,
+    list_h5_selectable_sources,
+    select_default_source_index,
+)
 
 
 class TestH5SelectableSourceService(unittest.TestCase):
@@ -87,6 +91,28 @@ class TestH5SelectableSourceService(unittest.TestCase):
             self.assertEqual(datasets[1].path, "/z_dataset")
         finally:
             Path(path).unlink()
+
+    def test_select_default_source_index_prefers_oct_dataset(self) -> None:
+        sources = [
+            H5SelectableSource("parameter", "/params", "gain", "[P] /params@gain"),
+            H5SelectableSource("dataset", "/HD", None, "[D] /HD"),
+            H5SelectableSource("dataset", "/OCT", None, "[D] /OCT"),
+        ]
+        self.assertEqual(select_default_source_index(sources), 2)
+
+    def test_select_default_source_index_fallbacks(self) -> None:
+        sources = [
+            H5SelectableSource("parameter", "/params", "gain", "[P] /params@gain"),
+            H5SelectableSource("dataset", "/HD", None, "[D] /HD"),
+        ]
+        self.assertEqual(select_default_source_index(sources), 1)
+
+        only_param = [
+            H5SelectableSource("parameter", "/params", "gain", "[P] /params@gain"),
+            H5SelectableSource("parameter", "/params", "offset", "[P] /params@offset"),
+        ]
+        self.assertEqual(select_default_source_index(only_param), 0)
+        self.assertEqual(select_default_source_index([]), -1)
 
 
 class TestPreviewDisplayPolicy(unittest.TestCase):

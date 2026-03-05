@@ -20,18 +20,16 @@ from qfluentwidgets import (
     ComboBox,
     DoubleSpinBox,
     InfoBar,
-    PrimaryPushButton,
     PushButton,
     SpinBox,
-    StrongBodyLabel,
     SwitchButton,
 )
 
 from py_h5_data_ui.controllers import PreviewSessionController
 from py_h5_data_ui.services import (
     DEFAULT_VIEWER_DATASET,
-    H5SelectableSource,
     list_h5_selectable_sources,
+    select_default_source_index,
 )
 
 from .base_page import BasePage
@@ -54,8 +52,8 @@ class PreviewPage(BasePage):
         self._gray_mode: str = "auto"
         self._manual_levels: tuple[float, float] | None = None
         self._current_file_path: str | None = None
-        self._current_sources: list[H5SelectableSource] = []
-        self._selected_source: H5SelectableSource | None = None
+        self._current_source_path: str | None = None
+        self._current_source_kind: str | None = None
 
         self._build_ui()
         self._bind_shortcuts()
@@ -67,22 +65,7 @@ class PreviewPage(BasePage):
         layout.setContentsMargins(4, 4, 4, 4)
         layout.setSpacing(6)
 
-        # Row 1: Source + Reload
-        source_toolbar = QHBoxLayout()
-        source_toolbar.setSpacing(8)
-        source_toolbar.addWidget(StrongBodyLabel("Source", self.content_container))
-
-        self.source_combo = ComboBox(self.content_container)
-        self.source_combo.setMinimumWidth(200)
-        self.source_combo.currentIndexChanged.connect(self._on_source_changed)
-
-        self.reload_button = PrimaryPushButton("Reload", self.content_container)
-        self.reload_button.clicked.connect(self._on_reload_sources)
-
-        source_toolbar.addWidget(self.source_combo, 1)
-        source_toolbar.addWidget(self.reload_button)
-
-        # Row 2: Transpose + GrayMode + Percentiles + Apply + Paging
+        # Toolbar: Transpose + GrayMode + Percentiles + Apply + Paging
         display_toolbar = QHBoxLayout()
         display_toolbar.setSpacing(6)
 
@@ -147,6 +130,8 @@ class PreviewPage(BasePage):
 
         self.file_label = CaptionLabel("File: -", self.content_container)
         self.file_label.setWordWrap(True)
+        self.source_label = CaptionLabel("Source: -", self.content_container)
+        self.source_label.setWordWrap(True)
         self.status_label = CaptionLabel("Idle", self.content_container)
         self.status_label.setWordWrap(True)
 
@@ -173,9 +158,9 @@ class PreviewPage(BasePage):
         self.preview_stack.addWidget(self.placeholder_widget)
         self.preview_stack.addWidget(self.image_widget)
 
-        layout.addLayout(source_toolbar)
         layout.addLayout(display_toolbar)
         layout.addWidget(self.file_label, 0, Qt.AlignTop)
+        layout.addWidget(self.source_label, 0, Qt.AlignTop)
         layout.addWidget(self.status_label, 0, Qt.AlignTop)
         layout.addWidget(self.preview_stack, 1)
 
@@ -192,73 +177,59 @@ class PreviewPage(BasePage):
         if not file_path:
             return
 
-        self._current_file_path = file_path
-        self.file_label.setText(f"File: {Path(file_path)}")
-        self._refresh_sources_for_file(file_path)
-
-    def _refresh_sources_for_file(self, file_path: str) -> None:
         try:
             sources = list_h5_selectable_sources(file_path)
         except (FileNotFoundError, OSError) as exc:
             self._on_preview_error(title="Scan failed", message=str(exc))
-            self._current_sources = []
             return
-
-        self._current_sources = sources
-        self.source_combo.blockSignals(True)
-        self.source_combo.clear()
-        for src in sources:
-            self.source_combo.addItem(src.display_text)
-        self.source_combo.blockSignals(False)
 
         if not sources:
             self._set_placeholder("No datasets or parameters found in this file.")
             self.status_label.setText("No sources found.")
-            self._selected_source = None
+            self.file_label.setText(f"File: {Path(file_path)}")
+            self.source_label.setText("Source: -")
             return
 
-        default_idx = self._find_default_source_index(sources)
-        self.source_combo.setCurrentIndex(default_idx)
-        self._on_source_changed(default_idx)
-
-    def _find_default_source_index(self, sources: list[H5SelectableSource]) -> int:
-        for i, src in enumerate(sources):
-            if src.kind == "dataset" and src.path == "/OCT":
-                return i
-        for i, src in enumerate(sources):
-            if src.kind == "dataset":
-                return i
-        return 0
-
-    def _on_source_changed(self, index: int) -> None:
-        if index < 0 or index >= len(self._current_sources):
+        default_idx = select_default_source_index(sources)
+        if default_idx < 0:
+            self._set_placeholder("No selectable source found.")
+            self.status_label.setText("No selectable source found.")
+            self.file_label.setText(f"File: {Path(file_path)}")
+            self.source_label.setText("Source: -")
             return
 
-        source = self._current_sources[index]
-        self._selected_source = source
+        source = sources[default_idx]
+        self.open_source(file_path, source.path, source.kind)
+
+    def open_source(self, file_path: str, source_path: str, source_kind: str) -> None:
+        if not file_path:
+            return
+
+        self._current_file_path = file_path
+        self._current_source_path = source_path
+        self._current_source_kind = source_kind
         self._manual_levels = None
+        self.file_label.setText(f"File: {Path(file_path)}")
+        self.source_label.setText(f"Source: [{source_kind}] {source_path}")
 
-        if source.kind == "parameter":
-            self._render_parameter_placeholder(source)
-            return
-
-        if not self._current_file_path:
+        if source_kind == "parameter":
+            self._render_parameter_placeholder(source_path)
             return
 
         try:
-            self._session.open_file(self._current_file_path, dataset_path=source.path)
+            self._session.open_file(file_path, dataset_path=source_path)
         except (FileNotFoundError, KeyError, OSError, ValueError) as exc:
             self._on_preview_error(title="Open failed", message=str(exc))
             return
 
         self._render_current_frame()
         self.status_label.setText(
-            f"Loaded {self._session.frame_count} frame(s) from {source.path}."
+            f"Loaded {self._session.frame_count} frame(s) from {source_path}."
         )
 
-    def _render_parameter_placeholder(self, source: H5SelectableSource) -> None:
+    def _render_parameter_placeholder(self, source_path: str) -> None:
         self._session.clear_volume()
-        self._set_placeholder(f"Parameter preview not implemented.\n{source.display_text}")
+        self._set_placeholder(f"Parameter preview not implemented.\n[P] {source_path}")
         self.status_label.setText("Parameter selected (preview not available).")
         self._sync_paging_controls()
         InfoBar.info(
@@ -267,17 +238,6 @@ class PreviewPage(BasePage):
             duration=3000,
             parent=self,
         )
-
-    def _on_reload_sources(self) -> None:
-        if not self._current_file_path:
-            InfoBar.warning(
-                title="No file loaded",
-                content="Open one file from Viewer before reloading.",
-                duration=3000,
-                parent=self,
-            )
-            return
-        self._refresh_sources_for_file(self._current_file_path)
 
     def _on_preview_error(self, title: str, message: str) -> None:
         self._set_placeholder(message)

@@ -51,7 +51,9 @@ class MainWindow(MSFluentWindow):
                 desktop.height() // 2 - self.height() // 2,
             )
 
-    @Slot(str)
-    def _open_preview_for_file(self, file_path: str) -> None:
+    @Slot(str, str, str)
+    def _open_preview_for_file(
+        self, file_path: str, source_path: str, source_kind: str
+    ) -> None:
         self.switchTo(self.preview_page)
-        self.preview_page.open_file(file_path)
+        self.preview_page.open_source(file_path, source_path, source_kind)

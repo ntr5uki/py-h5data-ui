@@ -125,3 +125,36 @@ def create_thumbnail_from_h5(
         LOGGER.warning("Failed to create thumbnail for %s: %s", path, exc)
         return create_default_thumbnail(size)
 
+
+def create_thumbnail_from_dataset(
+    file_path: str | Path,
+    dataset_path: str,
+    size: tuple[int, int] = (80, 80),
+) -> QPixmap:
+    """Create thumbnail from a specific H5 dataset path."""
+
+    path = Path(file_path)
+    if not path.exists():
+        return create_default_thumbnail(size)
+
+    normalized_dataset = normalize_dataset_path(dataset_path, dataset_path)
+    try:
+        with h5py.File(path, "r") as h5_file:
+            if not _dataset_exists(h5_file, normalized_dataset):
+                return create_default_thumbnail(size)
+
+            data = np.asarray(_open_dataset(h5_file, normalized_dataset))
+            frame = _pick_2d_frame(data)
+            if frame is None:
+                return create_default_thumbnail(size)
+
+            gray_u8 = _to_u8(frame)
+            return _build_pixmap(gray_u8, size)
+    except OSError as exc:
+        LOGGER.warning(
+            "Failed to create dataset thumbnail for %s:%s - %s",
+            path,
+            normalized_dataset,
+            exc,
+        )
+        return create_default_thumbnail(size)

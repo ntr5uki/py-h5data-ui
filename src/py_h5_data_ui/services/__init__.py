@@ -3,8 +3,17 @@
 from .file_scan_service import scan_h5_files
 from .h5_meta_service import ParameterGroup, read_mode_info, read_parameter_group
 from .h5_preview_service import DEFAULT_VIEWER_DATASET, load_viewer_volume
-from .h5_selectable_source_service import H5SelectableSource, list_h5_selectable_sources
-from .h5_thumbnail_service import create_thumbnail_from_h5, create_default_thumbnail
+from .h5_selectable_source_service import (
+    H5SelectableSource,
+    list_h5_selectable_sources,
+    select_default_source_index,
+)
+from .h5_source_card_service import H5SourceCardData, build_source_card_data
+from .h5_thumbnail_service import (
+    create_default_thumbnail,
+    create_thumbnail_from_dataset,
+    create_thumbnail_from_h5,
+)
 from .settings_service import (
     DEFAULT_FALLBACK_DATASET,
     DEFAULT_PRIMARY_DATASET,
@@ -21,8 +30,11 @@ __all__ = [
     "ParameterGroup",
     "UISettings",
     "create_default_thumbnail",
+    "create_thumbnail_from_dataset",
     "create_thumbnail_from_h5",
     "DEFAULT_VIEWER_DATASET",
+    "build_source_card_data",
+    "H5SourceCardData",
     "list_h5_selectable_sources",
     "load_viewer_volume",
     "load_settings",
@@ -31,4 +43,5 @@ __all__ = [
     "read_parameter_group",
     "save_settings",
     "scan_h5_files",
+    "select_default_source_index",
 ]

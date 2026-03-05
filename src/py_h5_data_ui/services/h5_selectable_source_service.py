@@ -1,5 +1,6 @@
 """Service for enumerating selectable sources (datasets and parameters) from H5 files."""
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
@@ -15,6 +16,23 @@ class H5SelectableSource:
     path: str
     attr_key: str | None
     display_text: str
+
+
+def select_default_source_index(sources: Sequence[H5SelectableSource]) -> int:
+    """Select default source index with /OCT dataset priority."""
+
+    if not sources:
+        return -1
+
+    for i, src in enumerate(sources):
+        if src.kind == "dataset" and src.path == "/OCT":
+            return i
+
+    for i, src in enumerate(sources):
+        if src.kind == "dataset":
+            return i
+
+    return 0
 
 
 def list_h5_selectable_sources(file_path: str | Path) -> list[H5SelectableSource]:

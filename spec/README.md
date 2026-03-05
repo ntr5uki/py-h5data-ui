@@ -1,6 +1,9 @@
-# Spec 文档目录（2026-03-04 更新）
+# Spec 文档目录（2026-03-05 更新）
 
-本目录当前无进行中的实现 spec；`Preview` 独立页改造阶段已完成并归档。
+## 进行中（Active）
+
+1. `spec/viewer-source-panel-migration-spec.md`  
+   Viewer 右侧 Source 卡片栏迁移规范（包含 parameter 值直出阈值与 dataset 预览图规则）。
 
 ## 最新归档（已完成）
 
