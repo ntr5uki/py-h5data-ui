@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from PySide6.QtCore import QObject, QRunnable, Qt, QThreadPool, Signal, Slot
-from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QSizePolicy, QVBoxLayout, QWidget
 from qfluentwidgets import (
     BodyLabel,
     CaptionLabel,
@@ -13,12 +13,14 @@ from qfluentwidgets import (
     PrimaryPushButton,
     PushButton,
     ScrollArea,
+    SettingCardGroup,
     StrongBodyLabel,
 )
 
 from py_h5_data_ui.services import (
     H5SelectableSource,
     H5SourceCardData,
+    build_parameter_path_groups,
     build_source_card_data,
     create_thumbnail_from_dataset,
     create_thumbnail_from_h5,
@@ -28,9 +30,18 @@ from py_h5_data_ui.services import (
     scan_h5_files,
     select_default_source_index,
 )
-from py_h5_data_ui.widgets import H5FileCard, H5SourceCard
+from py_h5_data_ui.widgets import H5FileCard, H5SourceCard, ParameterAttrGroupCard
 
 from .base_page import BasePage
+
+
+def _configure_compact_setting_group(group: SettingCardGroup) -> None:
+    """Keep group height compact so consecutive groups remain adjacent."""
+
+    group.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
+    # QFluentWidgets SettingCardGroup uses fixed layout slots:
+    # [0]=titleLabel, [1]=spacing, [2]=cardLayout
+    group.vBoxLayout.setStretch(2, 0)
 
 
 class _ScanWorkerSignals(QObject):
@@ -79,7 +90,8 @@ class ViewerPage(BasePage):
 
         self._thread_pool = QThreadPool.globalInstance()
         self._scan_running = False
-        self._source_cards: list[H5SourceCard] = []
+        self._dataset_cards: list[H5SourceCard] = []
+        self._parameter_group_cards: list[ParameterAttrGroupCard] = []
         self._current_source_file: str | None = None
 
         self._build_ui()
@@ -253,33 +265,44 @@ class ViewerPage(BasePage):
                 widget.deleteLater()
 
     def _on_open_h5(self, file_path: str) -> None:
-        selected = self._refresh_source_panel(file_path)
-        if selected is None:
+        selected_source = self._refresh_source_panel(file_path)
+        if selected_source is None:
             return
 
-        selected_source, selected_index = selected
-        self._mark_selected_source(selected_index)
+        self._mark_selected_source(selected_source)
+        source_display = self._source_display_text(selected_source)
         self.open_hint.setText(
-            f"Selected source: {file_path} [{selected_source.path}] "
+            f"Selected source: {file_path} [{source_display}] "
             "(click Open on a source card to preview)"
         )
         self.status_label.setText(
-            f"Source ready: {Path(file_path).name} ({selected_source.path})"
+            f"Source ready: {Path(file_path).name} ({source_display})"
         )
 
-    def _on_source_card_open_clicked(
-        self, file_path: str, source_index: int, source_path: str, source_kind: str
+    def _on_dataset_card_open_clicked(
+        self, file_path: str, source_path: str, source_kind: str
     ) -> None:
-        self._mark_selected_source(source_index)
+        self._mark_selected_dataset(source_path)
+        self._clear_parameter_selection()
         self.sig_preview_requested.emit(file_path, source_path, source_kind)
         self.open_hint.setText(f"Requested preview: {file_path} [{source_path}]")
         self.status_label.setText(
             f"Opening in Preview: {Path(file_path).name} ({source_path})"
         )
 
-    def _refresh_source_panel(
-        self, file_path: str
-    ) -> tuple[H5SelectableSource, int] | None:
+    def _on_parameter_item_open_clicked(
+        self, file_path: str, source_path: str, source_kind: str, attr_key: str
+    ) -> None:
+        self._clear_dataset_selection()
+        self._mark_selected_parameter(source_path, attr_key)
+        self.sig_preview_requested.emit(file_path, source_path, source_kind)
+        source_display = f"{source_path}@{attr_key}"
+        self.open_hint.setText(f"Requested preview: {file_path} [{source_display}]")
+        self.status_label.setText(
+            f"Opening in Preview: {Path(file_path).name} ({source_display})"
+        )
+
+    def _refresh_source_panel(self, file_path: str) -> H5SelectableSource | None:
         self._current_source_file = file_path
         self.source_file_label.setText(f"File: {Path(file_path).name}")
 
@@ -309,34 +332,76 @@ class ViewerPage(BasePage):
 
         cards = self._build_source_cards(file_path, sources)
         self._clear_source_cards()
-        self._source_cards = []
+        self._render_source_sections(file_path, sources, cards)
 
         default_index = select_default_source_index(sources)
-        for i, (source, card_data) in enumerate(zip(sources, cards)):
-            thumbnail = None
-            if source.kind == "dataset":
-                thumbnail = create_thumbnail_from_dataset(file_path, source.path, size=(68, 68))
-            card = H5SourceCard(
-                source_data=card_data,
-                thumbnail=thumbnail,
-                selected=i == default_index,
-                parent=self.source_cards_container,
-            )
-            card.sig_open_source.connect(
-                lambda path, kind, idx=i, fp=file_path: self._on_source_card_open_clicked(
-                    fp, idx, path, kind
-                )
-            )
-            self.source_cards_layout.addWidget(card)
-            self._source_cards.append(card)
-
         dataset_count = len([src for src in sources if src.kind == "dataset"])
         parameter_count = len(sources) - dataset_count
         self.source_status_label.setText(
             f"Loaded {len(sources)} source(s): {dataset_count} dataset, "
             f"{parameter_count} parameter."
         )
-        return sources[default_index], default_index
+        return sources[default_index]
+
+    def _render_source_sections(
+        self,
+        file_path: str,
+        sources: list[H5SelectableSource],
+        cards: list[H5SourceCardData],
+    ) -> None:
+        dataset_group = SettingCardGroup("Datasets", self.source_cards_container)
+        _configure_compact_setting_group(dataset_group)
+        dataset_pairs = [
+            (source, card_data)
+            for source, card_data in zip(sources, cards)
+            if source.kind == "dataset"
+        ]
+        if dataset_pairs:
+            for source, card_data in dataset_pairs:
+                thumbnail = create_thumbnail_from_dataset(file_path, source.path, size=(68, 68))
+                card = H5SourceCard(
+                    source_data=card_data,
+                    thumbnail=thumbnail,
+                    selected=False,
+                    parent=dataset_group,
+                )
+                card.sig_open_source.connect(
+                    lambda path, kind, fp=file_path: self._on_dataset_card_open_clicked(
+                        fp, path, kind
+                    )
+                )
+                dataset_group.addSettingCard(card)
+                self._dataset_cards.append(card)
+        else:
+            dataset_group.addSettingCard(self._build_empty_section_widget("No datasets found."))
+        self.source_cards_layout.addWidget(dataset_group)
+
+        parameter_group = SettingCardGroup("Parameters", self.source_cards_container)
+        _configure_compact_setting_group(parameter_group)
+        parameter_groups = build_parameter_path_groups(cards)
+        if parameter_groups:
+            for group_data in parameter_groups:
+                card = ParameterAttrGroupCard(group_data=group_data, parent=parameter_group)
+                card.sig_open_source.connect(
+                    lambda path, kind, attr_key, fp=file_path: self._on_parameter_item_open_clicked(
+                        fp, path, kind, attr_key
+                    )
+                )
+                parameter_group.addSettingCard(card)
+                self._parameter_group_cards.append(card)
+        else:
+            parameter_group.addSettingCard(self._build_empty_section_widget("No parameters found."))
+        self.source_cards_layout.addWidget(parameter_group)
+
+    def _build_empty_section_widget(self, text: str) -> QWidget:
+        widget = QWidget(self.source_cards_container)
+        layout = QVBoxLayout(widget)
+        layout.setContentsMargins(16, 10, 16, 10)
+        layout.setSpacing(0)
+        label = CaptionLabel(text, widget)
+        label.setWordWrap(True)
+        layout.addWidget(label)
+        return widget
 
     def _build_source_cards(
         self, file_path: str, sources: list[H5SelectableSource]
@@ -369,13 +434,41 @@ class ViewerPage(BasePage):
         )
 
     def _clear_source_cards(self) -> None:
-        self._source_cards = []
+        self._dataset_cards = []
+        self._parameter_group_cards = []
         while self.source_cards_layout.count():
             item = self.source_cards_layout.takeAt(0)
             widget = item.widget()
             if widget is not None:
                 widget.deleteLater()
 
-    def _mark_selected_source(self, selected_index: int) -> None:
-        for i, card in enumerate(self._source_cards):
-            card.set_selected(i == selected_index)
+    def _mark_selected_source(self, source: H5SelectableSource) -> None:
+        if source.kind == "dataset":
+            self._mark_selected_dataset(source.path)
+            self._clear_parameter_selection()
+            return
+
+        self._clear_dataset_selection()
+        if source.attr_key is not None:
+            self._mark_selected_parameter(source.path, source.attr_key)
+
+    def _mark_selected_dataset(self, selected_path: str) -> None:
+        for card in self._dataset_cards:
+            card.set_selected(card.source_path == selected_path)
+
+    def _clear_dataset_selection(self) -> None:
+        for card in self._dataset_cards:
+            card.set_selected(False)
+
+    def _mark_selected_parameter(self, selected_path: str, attr_key: str) -> None:
+        for group_card in self._parameter_group_cards:
+            group_card.set_selected_item(selected_path, attr_key)
+
+    def _clear_parameter_selection(self) -> None:
+        for group_card in self._parameter_group_cards:
+            group_card.clear_selection()
+
+    def _source_display_text(self, source: H5SelectableSource) -> str:
+        if source.kind == "parameter" and source.attr_key:
+            return f"{source.path}@{source.attr_key}"
+        return source.path

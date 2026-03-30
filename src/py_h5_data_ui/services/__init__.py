@@ -8,7 +8,14 @@ from .h5_selectable_source_service import (
     list_h5_selectable_sources,
     select_default_source_index,
 )
-from .h5_source_card_service import H5SourceCardData, build_source_card_data
+from .h5_source_card_service import (
+    H5SourceCardData,
+    ParameterAttrGroupData,
+    ParameterGroupItemData,
+    build_parameter_attr_groups,
+    build_parameter_path_groups,
+    build_source_card_data,
+)
 from .h5_thumbnail_service import (
     create_default_thumbnail,
     create_thumbnail_from_dataset,
@@ -33,8 +40,12 @@ __all__ = [
     "create_thumbnail_from_dataset",
     "create_thumbnail_from_h5",
     "DEFAULT_VIEWER_DATASET",
+    "build_parameter_attr_groups",
+    "build_parameter_path_groups",
     "build_source_card_data",
     "H5SourceCardData",
+    "ParameterAttrGroupData",
+    "ParameterGroupItemData",
     "list_h5_selectable_sources",
     "load_viewer_volume",
     "load_settings",

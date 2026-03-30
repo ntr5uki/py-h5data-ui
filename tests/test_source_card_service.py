@@ -13,7 +13,12 @@ SRC_DIR = PROJECT_ROOT / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from py_h5_data_ui.services import H5SelectableSource, build_source_card_data
+from py_h5_data_ui.services import (
+    H5SelectableSource,
+    H5SourceCardData,
+    build_parameter_path_groups,
+    build_source_card_data,
+)
 
 
 class SourceCardServiceTests(unittest.TestCase):
@@ -85,6 +90,131 @@ class SourceCardServiceTests(unittest.TestCase):
             self.assertIsNone(card.value_summary)
 
 
+class ParameterPathGroupServiceTests(unittest.TestCase):
+    def test_groups_parameter_items_by_path_and_sorts_attr_keys(self) -> None:
+        cards = [
+            H5SourceCardData(
+                kind="dataset",
+                path="/OCT",
+                attr_key=None,
+                title="[D] /OCT",
+                subtitle="/OCT",
+                shape_text="(1, 2)",
+                dtype_text="uint16",
+                value_kind=None,
+                value_count=None,
+                value_lines=[],
+                value_summary=None,
+            ),
+            H5SourceCardData(
+                kind="parameter",
+                path="/Parameters/ScanParameters",
+                attr_key="trigFLevel",
+                title="[P] /Parameters/ScanParameters@trigFLevel",
+                subtitle="/Parameters/ScanParameters@trigFLevel",
+                shape_text=None,
+                dtype_text=None,
+                value_kind="scalar",
+                value_count=1,
+                value_lines=["Fast"],
+                value_summary=None,
+            ),
+            H5SourceCardData(
+                kind="parameter",
+                path="/Parameters/ScanParameters",
+                attr_key="adfreq",
+                title="[P] /Parameters/ScanParameters@adfreq",
+                subtitle="/Parameters/ScanParameters@adfreq",
+                shape_text=None,
+                dtype_text=None,
+                value_kind="scalar",
+                value_count=1,
+                value_lines=["Slow"],
+                value_summary=None,
+            ),
+            H5SourceCardData(
+                kind="parameter",
+                path="/Parameters/System",
+                attr_key="FrameRate",
+                title="[P] /Parameters/System@FrameRate",
+                subtitle="/Parameters/System@FrameRate",
+                shape_text=None,
+                dtype_text=None,
+                value_kind="scalar",
+                value_count=1,
+                value_lines=["120"],
+                value_summary=None,
+            ),
+        ]
+
+        groups = build_parameter_path_groups(cards)
+
+        self.assertEqual(
+            [group.group_path for group in groups],
+            ["/Parameters/ScanParameters", "/Parameters/System"],
+        )
+        self.assertEqual(groups[0].count, 2)
+        self.assertEqual([item.attr_key for item in groups[0].items], ["adfreq", "trigFLevel"])
+        self.assertEqual(groups[1].count, 1)
+        self.assertEqual([item.path for item in groups[0].items], ["/Parameters/ScanParameters"] * 2)
+
+    def test_group_summary_prefers_value_summary(self) -> None:
+        groups = build_parameter_path_groups([
+            H5SourceCardData(
+                kind="parameter",
+                path="/params",
+                attr_key="Offsets",
+                title="[P] /params@Offsets",
+                subtitle="/params@Offsets",
+                shape_text=None,
+                dtype_text=None,
+                value_kind="list",
+                value_count=6,
+                value_lines=["1", "2", "3"],
+                value_summary="6 items",
+            )
+        ])
+
+        self.assertEqual(groups[0].items[0].summary_text, "6 items")
+
+    def test_group_summary_joins_value_lines(self) -> None:
+        groups = build_parameter_path_groups([
+            H5SourceCardData(
+                kind="parameter",
+                path="/params",
+                attr_key="Gain",
+                title="[P] /params@Gain",
+                subtitle="/params@Gain",
+                shape_text=None,
+                dtype_text=None,
+                value_kind="list",
+                value_count=3,
+                value_lines=["1", "2", "3"],
+                value_summary=None,
+            )
+        ])
+
+        self.assertEqual(groups[0].items[0].summary_text, "1 · 2 · 3")
+
+    def test_group_summary_falls_back_to_dash_for_empty_lines(self) -> None:
+        groups = build_parameter_path_groups([
+            H5SourceCardData(
+                kind="parameter",
+                path="/params",
+                attr_key="Empty",
+                title="[P] /params@Empty",
+                subtitle="/params@Empty",
+                shape_text=None,
+                dtype_text=None,
+                value_kind="other",
+                value_count=1,
+                value_lines=[],
+                value_summary=None,
+            )
+        ])
+
+        self.assertEqual(groups[0].items[0].summary_text, "-")
+
+
 if __name__ == "__main__":
     unittest.main()
-

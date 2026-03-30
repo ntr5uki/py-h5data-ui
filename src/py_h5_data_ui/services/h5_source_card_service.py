@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
+from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
@@ -28,6 +29,25 @@ class H5SourceCardData:
     value_count: int | None
     value_lines: list[str]
     value_summary: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class ParameterGroupItemData:
+    """One parameter row inside a path-based group."""
+
+    path: str
+    attr_key: str
+    source_kind: Literal["parameter"]
+    summary_text: str
+
+
+@dataclass(frozen=True, slots=True)
+class ParameterAttrGroupData:
+    """Grouped parameter rows sharing the same source path."""
+
+    group_path: str
+    count: int
+    items: list[ParameterGroupItemData]
 
 
 def build_source_card_data(
@@ -210,3 +230,55 @@ def _truncate_lines(lines: Iterable[str], max_lines: int) -> list[str]:
         output.append(line)
     return output
 
+
+
+def build_parameter_path_groups(
+    sources: Sequence[H5SourceCardData],
+) -> list[ParameterAttrGroupData]:
+    """Group parameter card data by source path for Viewer rendering."""
+
+    grouped: dict[str, list[ParameterGroupItemData]] = defaultdict(list)
+    for source in sources:
+        if source.kind != "parameter" or not source.attr_key:
+            continue
+
+        grouped[source.path].append(
+            ParameterGroupItemData(
+                path=source.path,
+                attr_key=source.attr_key,
+                source_kind="parameter",
+                summary_text=_build_parameter_summary_text(source),
+            )
+        )
+
+    groups: list[ParameterAttrGroupData] = []
+    for group_path in sorted(grouped):
+        items = sorted(grouped[group_path], key=lambda item: item.attr_key)
+        groups.append(
+            ParameterAttrGroupData(
+                group_path=group_path,
+                count=len(items),
+                items=items,
+            )
+        )
+
+    return groups
+
+
+def build_parameter_attr_groups(
+    sources: Sequence[H5SourceCardData],
+) -> list[ParameterAttrGroupData]:
+    """Backward-compatible alias: now groups by source path."""
+
+    return build_parameter_path_groups(sources)
+
+
+def _build_parameter_summary_text(source: H5SourceCardData) -> str:
+    if source.value_summary:
+        return source.value_summary
+
+    lines = [line.strip() for line in source.value_lines if line and line.strip()]
+    if lines:
+        return " · ".join(lines)
+
+    return "-"

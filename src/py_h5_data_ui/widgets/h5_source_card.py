@@ -32,6 +32,7 @@ class H5SourceCard(CardWidget):
         self.source_data = source_data
         self._selected = selected
         self._build_ui(thumbnail)
+        self._apply_stable_height()
         self.set_selected(selected)
 
     @property
@@ -73,15 +74,18 @@ class H5SourceCard(CardWidget):
         text_layout.addWidget(path_label)
 
         if self.source_data.kind == "dataset":
-            detail_parts = []
             if self.source_data.shape_text:
-                detail_parts.append(f"shape={self.source_data.shape_text}")
+                shape_label = CaptionLabel(f"shape: {self.source_data.shape_text}")
+                shape_label.setWordWrap(True)
+                text_layout.addWidget(shape_label)
             if self.source_data.dtype_text:
-                detail_parts.append(f"dtype={self.source_data.dtype_text}")
-            detail_text = "  ".join(detail_parts) if detail_parts else "dataset"
-            meta_label = CaptionLabel(detail_text)
-            meta_label.setWordWrap(True)
-            text_layout.addWidget(meta_label)
+                dtype_label = CaptionLabel(f"dtype: {self.source_data.dtype_text}")
+                dtype_label.setWordWrap(True)
+                text_layout.addWidget(dtype_label)
+            if not self.source_data.shape_text and not self.source_data.dtype_text:
+                meta_label = CaptionLabel("dataset")
+                meta_label.setWordWrap(True)
+                text_layout.addWidget(meta_label)
         else:
             if self.source_data.value_summary:
                 summary_label = CaptionLabel(self.source_data.value_summary)
@@ -95,8 +99,15 @@ class H5SourceCard(CardWidget):
         layout.addLayout(text_layout, 1)
 
         open_button = TransparentPushButton(FIF.VIEW, "Open")
+        open_button.setMinimumWidth(64)
         open_button.clicked.connect(self._emit_open_source)
         layout.addWidget(open_button)
 
     def _emit_open_source(self) -> None:
         self.sig_open_source.emit(self.source_path, self.source_kind)
+
+    def _apply_stable_height(self) -> None:
+        # SettingCardGroup uses widget.height() for layout, not sizeHint().
+        # Pin a reasonable height to avoid cards being vertically collapsed.
+        min_height = 88 if self.source_data.kind == "dataset" else 72
+        self.setFixedHeight(max(self.sizeHint().height(), min_height))

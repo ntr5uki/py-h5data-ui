@@ -1,9 +1,12 @@
-# Spec 文档目录（2026-03-05 更新）
+# Spec 文档目录（2026-03-30 更新）
 
-## 进行中（Active）
+## 当前版本（Implemented）
 
-1. `spec/viewer-source-panel-migration-spec.md`  
-   Viewer 右侧 Source 卡片栏迁移规范（包含 parameter 值直出阈值与 dataset 预览图规则）。
+1. `spec/viewer-parameter-group-collapse-spec.md`  
+   Viewer 右侧 Source 面板参数分组与布局规范（已落地，2026-03-30 补充后以“按 path 分组 + 紧凑布局”为准）。
+
+2. `plan/2026-03-30-viewer-parameter-path-group-and-dataset-meta-fix-plan.md`  
+   参数按 path 分组、dataset 卡片比例修复、分组间距修复的实施与验收记录。
 
 ## 最新归档（已完成）
 
@@ -18,8 +21,10 @@
 
 ## 历史归档
 
-1. `spec/archive/2026-02-26-pre-preview-tab/ui-skeleton-spec.md`
-2. `spec/archive/2026-02-26-pre-preview-tab/implementation-checklist.md`
-3. `spec/archive/2026-02-26-pre-preview-tab/reference-map.md`
-4. `spec/archive/2026-02-26-pre-preview-tab/step1-migration-status.md`
-5. `spec/archive/2026-02-26-pre-preview-tab/README.md`
+1. `spec/archive/2026-03-07-viewer-source-panel-pre-group-collapse/viewer-source-panel-migration-spec.md`
+   Source 面板初版迁移规范归档（分组折叠改造前版本）。
+2. `spec/archive/2026-02-26-pre-preview-tab/ui-skeleton-spec.md`
+3. `spec/archive/2026-02-26-pre-preview-tab/implementation-checklist.md`
+4. `spec/archive/2026-02-26-pre-preview-tab/reference-map.md`
+5. `spec/archive/2026-02-26-pre-preview-tab/step1-migration-status.md`
+6. `spec/archive/2026-02-26-pre-preview-tab/README.md`

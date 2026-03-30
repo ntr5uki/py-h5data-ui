@@ -1,45 +1,61 @@
 ## PY h5-data UI
 
-桌面工具，基于 `PySide6 + QFluentWidgets`，用于扫描本地 H5 文件并在应用内完成图像预览。
+基于 `PySide6 + QFluentWidgets` 的桌面工具，用于扫描本地 H5 文件并完成数据预览。
 
-### 先阅读
+### 快速开始
 
-1. `spec/README.md`
-2. `spec/archive/2026-03-04-preview-tab-completed/preview-tab-implementation-plan.md`
-3. `spec/archive/2026-03-04-preview-tab-completed/preview-tab-implementation-checklist.md`
-
-### 当前状态
-
-1. `Viewer` 页已完成扫描与卡片渲染，点击 `Open` 会发起预览请求。
-2. `Preview` 独立导航页已接入，主窗口会自动切换并加载目标 H5 数据集。
-3. `Preview` 页支持 dataset 输入、`Reload`、`Prev/Next`、`SpinBox`、左右方向键翻页。
-4. `Config` 页缩略图主/备 dataset 配置与持久化保持可用。
-
-### 已实现能力
-
-1. Viewer 页支持目录选择、递归扫描、卡片渲染。
-2. 卡片支持缩略图主/备 dataset 回退（默认 `/HD` -> `/OCT`）。
-3. Config 页支持主/备 dataset 配置并持久化到 `~/.py_h5_data_ui/settings.json`。
-4. 卡片点击 `Open` 后自动跳转 `Preview` 页并内嵌渲染数据（默认 dataset `/OCT`）。
-5. 三维数据支持页码翻页；二维单帧数据自动禁用翻页控件。
-6. dataset 错误、文件不存在、H5 读取异常可通过 `InfoBar` 和状态文本反馈。
-7. 扫描流程采用后台线程执行，减少大目录场景下 UI 阻塞。
-8. 自动化测试覆盖 `services` 和 `preview session controller`。
-
-### 依赖状态说明
-
-1. 预览主路径已切换为内嵌 `pyqtgraph.ImageView`。
-2. `octploter` 依赖仍暂时保留在 `pyproject.toml`，用于历史兼容和后续清理任务。
-
-### 本地运行
+1. 安装依赖：
 
 ```bash
 uv sync
+```
+
+2. 启动应用：
+
+```bash
 uv run python main.py
 ```
 
-### 测试
+3. 运行测试：
 
 ```bash
 uv run python -m unittest discover -s tests -v
 ```
+
+### 当前功能状态
+
+1. `Viewer` 页支持目录选择、递归扫描、卡片渲染。
+2. 卡片支持缩略图主/备 dataset 回退（默认 `/HD` -> `/OCT`）。
+3. 点击 `Open` 后自动切换到 `Preview` 页并加载目标 source。
+4. `Preview` 支持 dataset/source 选择、`Reload`、`Prev/Next`、页码输入和方向键翻页。
+5. 二维数据自动按单帧显示，三维数据支持逐帧浏览。
+6. `Config` 页支持主/备 dataset 配置并持久化到 `~/.py_h5_data_ui/settings.json`。
+7. 常见错误（路径不存在、dataset 缺失、H5 读取失败）会通过 UI 状态和提示反馈。
+
+### 项目结构
+
+```text
+main.py
+src/py_h5_data_ui/
+  app.py
+  main_window.py
+  pages/
+  controllers/
+  services/
+  widgets/
+tests/
+spec/
+plan/
+```
+
+### 文档导航
+
+1. 需求与规格入口：`spec/README.md`
+2. 开发约定：`docs/development.md`
+3. 测试说明：`docs/testing.md`
+4. 规划文档：`plan/`
+
+### 依赖说明
+
+1. 预览主路径使用 `pyqtgraph.ImageView`。
+2. `octploter` 依赖暂时保留在 `pyproject.toml`，用于历史兼容与后续清理任务。

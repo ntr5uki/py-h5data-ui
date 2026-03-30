@@ -14,7 +14,6 @@
 - `uv run python main.py`: start the desktop app.
 - `uv run python -m unittest discover -s tests -v`: run full test suite.
 - `uv run python -m unittest tests.test_preview_session_controller -v`: run one test module.
-- Remote-mapped workflow: in SSH-mapped mode, send commands to the remote machine via `bash sshcmd.sh ...` instead of running heavy commands locally.
 
 ## Coding Style & Naming Conventions
 - Python 3.13+, 4-space indentation, PEP 8-friendly formatting.
@@ -42,16 +41,3 @@
 ## Security & Configuration Tips
 - Do not commit secrets or machine-specific credentials.
 - User settings are stored outside the repo (for example `~/.py_h5_data_ui/settings.json`).
-- If working from an SSH-mapped workspace, prefer executing heavy commands on the remote host via SSH tasks.
-
-## Windows SSH Command Templates
-- Remote host alias in local SSH config: `v850s`.
-- Remote project path: `D:\CODE\PY_PROJECT\PY_IOL\py_modules\PY_h5-data-ui`.
-- Use Windows `cmd` style on remote: `cd /d D:\... && <command>`.
-- Preferred helper script for this repository: `sshcmd.sh`.
-- Quick checks:
-  - `bash sshcmd.sh --ls`
-  - `bash sshcmd.sh --status`
-  - `bash sshcmd.sh --test`
-  - `bash sshcmd.sh --run`
-  - `bash sshcmd.sh "uv run python -m unittest tests.test_services -v"`
