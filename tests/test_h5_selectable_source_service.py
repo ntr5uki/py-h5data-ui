@@ -58,14 +58,14 @@ class TestH5SelectableSourceService(unittest.TestCase):
 
             self.assertEqual(len(datasets), 1)
             self.assertEqual(datasets[0].path, "/OCT")
-            self.assertEqual(datasets[0].display_text, "[D] /OCT")
+            self.assertEqual(datasets[0].display_text, "[数据集] /OCT")
             self.assertIsNone(datasets[0].attr_key)
 
             self.assertEqual(len(parameters), 3)
             param_texts = {p.display_text for p in parameters}
-            self.assertIn("[P] /@root_attr", param_texts)
-            self.assertIn("[P] /OCT@ds_attr", param_texts)
-            self.assertIn("[P] /params@grp_attr", param_texts)
+            self.assertIn("[参数] /@root_attr", param_texts)
+            self.assertIn("[参数] /OCT@ds_attr", param_texts)
+            self.assertIn("[参数] /params@grp_attr", param_texts)
         finally:
             Path(path).unlink()
 
@@ -94,22 +94,22 @@ class TestH5SelectableSourceService(unittest.TestCase):
 
     def test_select_default_source_index_prefers_oct_dataset(self) -> None:
         sources = [
-            H5SelectableSource("parameter", "/params", "gain", "[P] /params@gain"),
-            H5SelectableSource("dataset", "/HD", None, "[D] /HD"),
-            H5SelectableSource("dataset", "/OCT", None, "[D] /OCT"),
+            H5SelectableSource("parameter", "/params", "gain", "[参数] /params@gain"),
+            H5SelectableSource("dataset", "/HD", None, "[数据集] /HD"),
+            H5SelectableSource("dataset", "/OCT", None, "[数据集] /OCT"),
         ]
         self.assertEqual(select_default_source_index(sources), 2)
 
     def test_select_default_source_index_fallbacks(self) -> None:
         sources = [
-            H5SelectableSource("parameter", "/params", "gain", "[P] /params@gain"),
-            H5SelectableSource("dataset", "/HD", None, "[D] /HD"),
+            H5SelectableSource("parameter", "/params", "gain", "[参数] /params@gain"),
+            H5SelectableSource("dataset", "/HD", None, "[数据集] /HD"),
         ]
         self.assertEqual(select_default_source_index(sources), 1)
 
         only_param = [
-            H5SelectableSource("parameter", "/params", "gain", "[P] /params@gain"),
-            H5SelectableSource("parameter", "/params", "offset", "[P] /params@offset"),
+            H5SelectableSource("parameter", "/params", "gain", "[参数] /params@gain"),
+            H5SelectableSource("parameter", "/params", "offset", "[参数] /params@offset"),
         ]
         self.assertEqual(select_default_source_index(only_param), 0)
         self.assertEqual(select_default_source_index([]), -1)

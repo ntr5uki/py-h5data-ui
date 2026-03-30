@@ -27,20 +27,20 @@ class MainWindow(MSFluentWindow):
         self.viewer_page.sig_preview_requested.connect(self._open_preview_for_file)
 
     def _init_navigation(self) -> None:
-        self.addSubInterface(self.home_page, FIF.HOME, "Home", FIF.HOME_FILL)
-        self.addSubInterface(self.viewer_page, FIF.APPLICATION, "Viewer")
-        self.addSubInterface(self.preview_page, FIF.VIEW, "Preview")
+        self.addSubInterface(self.home_page, FIF.HOME, "首页", FIF.HOME_FILL)
+        self.addSubInterface(self.viewer_page, FIF.APPLICATION, "浏览")
+        self.addSubInterface(self.preview_page, FIF.VIEW, "预览")
         self.addSubInterface(
             self.config_page,
             FIF.SETTING,
-            "Config",
+            "设置",
             position=NavigationItemPosition.BOTTOM,
         )
         self.navigationInterface.setCurrentItem(self.home_page.objectName())
 
     def _init_window(self) -> None:
         self.resize(900, 700)
-        self.setWindowTitle("PY h5-data UI")
+        self.setWindowTitle("PY h5 数据界面")
         self.setWindowIcon(QIcon(":/qfluentwidgets/images/logo.png"))
 
         screens = QApplication.screens()

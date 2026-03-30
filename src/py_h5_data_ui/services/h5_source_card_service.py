@@ -61,7 +61,7 @@ def build_source_card_data(
 
     path = Path(file_path)
     if not path.exists():
-        raise FileNotFoundError(f"File not found: {file_path}")
+        raise FileNotFoundError(f"文件不存在：{file_path}")
 
     results: list[H5SourceCardData] = []
     with h5py.File(path, "r") as h5_file:
@@ -121,10 +121,10 @@ def _open_node(h5_file: h5py.File, path: str) -> h5py.Dataset | h5py.Group:
     else:
         alias = path.lstrip("/")
         if alias not in h5_file:
-            raise KeyError(f"Node not found: {path}")
+            raise KeyError(f"未找到节点：{path}")
         node = h5_file[alias]
     if not isinstance(node, (h5py.Dataset, h5py.Group)):
-        raise KeyError(f"Unsupported node: {path}")
+        raise KeyError(f"不支持的节点：{path}")
     return node
 
 
@@ -136,9 +136,9 @@ def _dataset_meta(node: h5py.Dataset | h5py.Group) -> tuple[str | None, str | No
 
 def _read_parameter_value(node: h5py.Dataset | h5py.Group, attr_key: str | None) -> Any:
     if attr_key is None:
-        return "<missing attribute key>"
+        return "<缺少属性键>"
     if attr_key not in node.attrs:
-        return "<attribute not found>"
+        return "<未找到属性>"
     raw_value = node.attrs[attr_key]
     return _coerce_attr_value(raw_value)
 
@@ -188,7 +188,7 @@ def _format_parameter(
         return lines, None
 
     preview_lines = _value_to_lines(value=value, max_lines=min(3, max_lines), max_chars=max_chars)
-    return preview_lines, f"{value_count} items"
+    return preview_lines, f"{value_count} 项"
 
 
 def _value_to_lines(value: Any, max_lines: int, max_chars: int) -> list[str]:

@@ -24,8 +24,8 @@ class OctPlotterController:
         except ModuleNotFoundError as exc:
             if exc.name and exc.name != "octploter":
                 self._availability_error = (
-                    f"octploter dependency is missing: {exc.name}. "
-                    "Please install octploter runtime dependencies."
+                    f"缺少 octploter 依赖：{exc.name}。"
+                    "请先安装 octploter 运行时依赖。"
                 )
                 self._image_plotter_cls = None
                 return
@@ -39,22 +39,22 @@ class OctPlotterController:
             except ModuleNotFoundError as exc:
                 if exc.name and exc.name != "octploter":
                     self._availability_error = (
-                        f"octploter dependency is missing: {exc.name}. "
-                        "Please install octploter runtime dependencies."
+                        f"缺少 octploter 依赖：{exc.name}。"
+                        "请先安装 octploter 运行时依赖。"
                     )
                 else:
                     self._availability_error = (
-                        "octploter is not installed. Please install package "
-                        "'octploter' from your internal gitea repository."
+                        "未安装 octploter。请从内部 gitea 仓库安装 "
+                        "'octploter' 包。"
                     )
                 self._image_plotter_cls = None
                 return
             except Exception as exc:
-                self._availability_error = f"Failed to import octploter: {exc}"
+                self._availability_error = f"导入 octploter 失败：{exc}"
                 self._image_plotter_cls = None
                 return
         except Exception as exc:
-            self._availability_error = f"Failed to import octploter: {exc}"
+            self._availability_error = f"导入 octploter 失败：{exc}"
             self._image_plotter_cls = None
             return
 
@@ -79,9 +79,9 @@ class OctPlotterController:
 
     def set_volume(self, volume: np.ndarray) -> None:
         if volume.ndim != 3:
-            raise ValueError("Volume must have shape [frames, height, width].")
+            raise ValueError("体数据必须为 [frames, height, width] 形状。")
         if volume.shape[0] <= 0:
-            raise ValueError("Volume has no frames.")
+            raise ValueError("体数据没有帧。")
 
         self._volume = volume
         self._current_page = 0
@@ -97,11 +97,11 @@ class OctPlotterController:
             return None
         return self._volume[self._current_page]
 
-    def show(self, title: str = "H5 Image Viewer") -> None:
+    def show(self, title: str = "H5 图像查看器") -> None:
         if not self.is_available():
-            raise RuntimeError(self._availability_error or "octploter unavailable.")
+            raise RuntimeError(self._availability_error or "octploter 不可用。")
         if self._volume is None:
-            raise RuntimeError("No volume is loaded.")
+            raise RuntimeError("尚未加载体数据。")
 
         if self._plotter is None:
             self._plotter = self._image_plotter_cls(  # type: ignore[misc]

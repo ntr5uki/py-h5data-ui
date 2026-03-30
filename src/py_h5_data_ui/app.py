@@ -12,7 +12,7 @@ def run() -> int:
     if app is None:
         app = QApplication(sys.argv)
 
-    app.setApplicationName("PY h5-data UI")
+    app.setApplicationName("PY h5 数据界面")
 
     window = MainWindow()
     window.show()
@@ -20,4 +20,3 @@ def run() -> int:
     if owns_app:
         return app.exec()
     return 0
-

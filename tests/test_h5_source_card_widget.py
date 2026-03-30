@@ -30,7 +30,7 @@ class H5SourceCardWidgetTests(unittest.TestCase):
                 kind="dataset",
                 path="/OCT",
                 attr_key=None,
-                title="[D] /OCT",
+                title="[数据集] /OCT",
                 subtitle="/OCT",
                 shape_text="(2, 3)",
                 dtype_text="uint16",
@@ -42,8 +42,8 @@ class H5SourceCardWidgetTests(unittest.TestCase):
         )
 
         caption_texts = [label.text() for label in card.findChildren(CaptionLabel)]
-        self.assertIn("shape: (2, 3)", caption_texts)
-        self.assertIn("dtype: uint16", caption_texts)
+        self.assertIn("形状：(2, 3)", caption_texts)
+        self.assertIn("类型：uint16", caption_texts)
         self.assertNotIn("shape=(2, 3)  dtype=uint16", caption_texts)
         self.assertGreaterEqual(card.height(), 88)
 

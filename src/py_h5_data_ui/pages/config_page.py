@@ -20,8 +20,8 @@ class ConfigPage(BasePage):
     def __init__(self, parent=None) -> None:
         super().__init__(
             route_key="config",
-            title="Config",
-            description="Configure dataset paths used by card thumbnail preview.",
+            title="设置",
+            description="配置卡片缩略图使用的数据集路径。",
             parent=parent,
         )
 
@@ -34,30 +34,30 @@ class ConfigPage(BasePage):
         layout.setContentsMargins(16, 16, 16, 16)
         layout.setSpacing(10)
 
-        headline = StrongBodyLabel("Thumbnail Dataset Settings", self.content_container)
+        headline = StrongBodyLabel("缩略图数据集设置", self.content_container)
         detail = BodyLabel(
-            "Set primary and fallback dataset path for thumbnail creation.",
+            "设置用于生成缩略图的主数据集路径和回退数据集路径。",
             self.content_container,
         )
         detail.setWordWrap(True)
 
-        primary_label = BodyLabel("Primary dataset path", self.content_container)
+        primary_label = BodyLabel("主数据集路径", self.content_container)
         self.primary_input = LineEdit(self.content_container)
         self.primary_input.setPlaceholderText(DEFAULT_PRIMARY_DATASET)
 
-        fallback_label = BodyLabel("Fallback dataset path", self.content_container)
+        fallback_label = BodyLabel("回退数据集路径", self.content_container)
         self.fallback_input = LineEdit(self.content_container)
         self.fallback_input.setPlaceholderText(DEFAULT_FALLBACK_DATASET)
 
         button_layout = QHBoxLayout()
         button_layout.setSpacing(8)
-        self.save_button = PrimaryPushButton("Save", self.content_container)
-        self.reset_button = PushButton("Reset default", self.content_container)
+        self.save_button = PrimaryPushButton("保存", self.content_container)
+        self.reset_button = PushButton("恢复默认", self.content_container)
         button_layout.addWidget(self.save_button)
         button_layout.addWidget(self.reset_button)
         button_layout.addStretch(1)
 
-        self.status_label = CaptionLabel("Idle", self.content_container)
+        self.status_label = CaptionLabel("空闲", self.content_container)
         self.status_label.setWordWrap(True)
 
         self.save_button.clicked.connect(self._on_save_clicked)
@@ -89,13 +89,13 @@ class ConfigPage(BasePage):
         save_settings(self._settings)
         self._load_to_form()
         self.status_label.setText(
-            "Saved. Primary: "
+            "已保存。主路径："
             f"{self._settings.thumbnail_primary_dataset}, "
-            f"Fallback: {self._settings.thumbnail_fallback_dataset}"
+            f"回退路径：{self._settings.thumbnail_fallback_dataset}"
         )
 
     def _on_reset_clicked(self) -> None:
         self._settings = UISettings()
         save_settings(self._settings)
         self._load_to_form()
-        self.status_label.setText("Reset to default dataset paths.")
+        self.status_label.setText("已恢复默认数据集路径。")

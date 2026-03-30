@@ -63,7 +63,7 @@ class ParameterGroupItemRow(QWidget):
         text_layout.addWidget(summary_label)
         layout.addLayout(text_layout, 1)
 
-        open_button = TransparentPushButton(FIF.VIEW, "Open", self)
+        open_button = TransparentPushButton(FIF.VIEW, "打开", self)
         open_button.clicked.connect(self._emit_open)
         layout.addWidget(open_button)
 

@@ -29,7 +29,7 @@ class H5FileCard(CardWidget):
         self,
         file_path: str | Path,
         thumbnail: QPixmap,
-        mode_name: str = "Unknown mode",
+        mode_name: str = "未知模式",
         parent=None,
     ) -> None:
         super().__init__(parent)
@@ -52,8 +52,8 @@ class H5FileCard(CardWidget):
         name_label = StrongBodyLabel(self.file_path.name)
         path_label = CaptionLabel(str(self.file_path))
         path_label.setWordWrap(True)
-        mode_label = CaptionLabel(f"Mode: {self.mode_name}")
-        time_label = CaptionLabel(f"Modified: {self._modified_time_text()}")
+        mode_label = CaptionLabel(f"模式：{self.mode_name}")
+        time_label = CaptionLabel(f"修改时间：{self._modified_time_text()}")
 
         info_layout.addWidget(name_label)
         info_layout.addWidget(path_label)
@@ -62,7 +62,7 @@ class H5FileCard(CardWidget):
 
         layout.addLayout(info_layout, 1)
 
-        open_button = TransparentPushButton(FIF.VIEW, "Open")
+        open_button = TransparentPushButton(FIF.VIEW, "打开")
         open_button.clicked.connect(self._emit_open)
         layout.addWidget(open_button)
 
@@ -83,7 +83,7 @@ class H5FileCard(CardWidget):
 
     def _show_menu(self) -> None:
         menu = RoundMenu(parent=self)
-        open_action = Action(FIF.VIEW, "Open", self)
+        open_action = Action(FIF.VIEW, "打开", self)
         open_action.triggered.connect(self._emit_open)
         menu.addAction(open_action)
 

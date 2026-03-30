@@ -34,7 +34,7 @@ class SourceCardServiceTests(unittest.TestCase):
                     kind="parameter",
                     path="/params",
                     attr_key="gain_list",
-                    display_text="[P] /params@gain_list",
+                    display_text="[参数] /params@gain_list",
                 )
             ]
             cards = build_source_card_data(file_path, sources)
@@ -57,13 +57,13 @@ class SourceCardServiceTests(unittest.TestCase):
                     kind="parameter",
                     path="/params",
                     attr_key="offsets",
-                    display_text="[P] /params@offsets",
+                    display_text="[参数] /params@offsets",
                 )
             ]
             cards = build_source_card_data(file_path, sources)
             card = cards[0]
             self.assertEqual(card.value_count, 6)
-            self.assertEqual(card.value_summary, "6 items")
+            self.assertEqual(card.value_summary, "6 项")
             self.assertEqual(card.value_lines, ["1", "2", "3"])
 
     def test_dataset_card_contains_shape_and_dtype(self) -> None:
@@ -77,7 +77,7 @@ class SourceCardServiceTests(unittest.TestCase):
                     kind="dataset",
                     path="/OCT",
                     attr_key=None,
-                    display_text="[D] /OCT",
+                    display_text="[数据集] /OCT",
                 )
             ]
             cards = build_source_card_data(file_path, sources)
@@ -97,7 +97,7 @@ class ParameterPathGroupServiceTests(unittest.TestCase):
                 kind="dataset",
                 path="/OCT",
                 attr_key=None,
-                title="[D] /OCT",
+                title="[数据集] /OCT",
                 subtitle="/OCT",
                 shape_text="(1, 2)",
                 dtype_text="uint16",
@@ -110,7 +110,7 @@ class ParameterPathGroupServiceTests(unittest.TestCase):
                 kind="parameter",
                 path="/Parameters/ScanParameters",
                 attr_key="trigFLevel",
-                title="[P] /Parameters/ScanParameters@trigFLevel",
+                title="[参数] /Parameters/ScanParameters@trigFLevel",
                 subtitle="/Parameters/ScanParameters@trigFLevel",
                 shape_text=None,
                 dtype_text=None,
@@ -123,7 +123,7 @@ class ParameterPathGroupServiceTests(unittest.TestCase):
                 kind="parameter",
                 path="/Parameters/ScanParameters",
                 attr_key="adfreq",
-                title="[P] /Parameters/ScanParameters@adfreq",
+                title="[参数] /Parameters/ScanParameters@adfreq",
                 subtitle="/Parameters/ScanParameters@adfreq",
                 shape_text=None,
                 dtype_text=None,
@@ -136,7 +136,7 @@ class ParameterPathGroupServiceTests(unittest.TestCase):
                 kind="parameter",
                 path="/Parameters/System",
                 attr_key="FrameRate",
-                title="[P] /Parameters/System@FrameRate",
+                title="[参数] /Parameters/System@FrameRate",
                 subtitle="/Parameters/System@FrameRate",
                 shape_text=None,
                 dtype_text=None,
@@ -164,18 +164,18 @@ class ParameterPathGroupServiceTests(unittest.TestCase):
                 kind="parameter",
                 path="/params",
                 attr_key="Offsets",
-                title="[P] /params@Offsets",
+                title="[参数] /params@Offsets",
                 subtitle="/params@Offsets",
                 shape_text=None,
                 dtype_text=None,
                 value_kind="list",
                 value_count=6,
                 value_lines=["1", "2", "3"],
-                value_summary="6 items",
+                value_summary="6 项",
             )
         ])
 
-        self.assertEqual(groups[0].items[0].summary_text, "6 items")
+        self.assertEqual(groups[0].items[0].summary_text, "6 项")
 
     def test_group_summary_joins_value_lines(self) -> None:
         groups = build_parameter_path_groups([
@@ -183,7 +183,7 @@ class ParameterPathGroupServiceTests(unittest.TestCase):
                 kind="parameter",
                 path="/params",
                 attr_key="Gain",
-                title="[P] /params@Gain",
+                title="[参数] /params@Gain",
                 subtitle="/params@Gain",
                 shape_text=None,
                 dtype_text=None,
@@ -202,7 +202,7 @@ class ParameterPathGroupServiceTests(unittest.TestCase):
                 kind="parameter",
                 path="/params",
                 attr_key="Empty",
-                title="[P] /params@Empty",
+                title="[参数] /params@Empty",
                 subtitle="/params@Empty",
                 shape_text=None,
                 dtype_text=None,

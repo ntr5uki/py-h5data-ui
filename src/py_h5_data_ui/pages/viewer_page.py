@@ -83,8 +83,8 @@ class ViewerPage(BasePage):
     def __init__(self, parent=None) -> None:
         super().__init__(
             route_key="viewer",
-            title="Viewer",
-            description="Scan H5 files and request in-app preview in Preview page.",
+            title="浏览",
+            description="扫描 H5 文件并在预览页发起应用内预览。",
             parent=parent,
         )
 
@@ -106,12 +106,12 @@ class ViewerPage(BasePage):
         toolbar.setSpacing(8)
 
         self.path_input = LineEdit(self.content_container)
-        self.path_input.setPlaceholderText("Folder path containing .h5 files")
+        self.path_input.setPlaceholderText("包含 .h5 文件的文件夹路径")
         self.path_input.setText(str(Path.cwd()))
 
-        self.browse_button = PushButton("Browse")
-        self.recursive_check = CheckBox("Recursive")
-        self.scan_button = PrimaryPushButton("Scan")
+        self.browse_button = PushButton("浏览")
+        self.recursive_check = CheckBox("递归")
+        self.scan_button = PrimaryPushButton("扫描")
 
         self.browse_button.clicked.connect(self._on_browse_clicked)
         self.scan_button.clicked.connect(self._on_scan_clicked)
@@ -121,10 +121,10 @@ class ViewerPage(BasePage):
         toolbar.addWidget(self.recursive_check)
         toolbar.addWidget(self.scan_button)
 
-        self.status_label = CaptionLabel("Idle")
+        self.status_label = CaptionLabel("空闲")
         self.status_label.setWordWrap(True)
 
-        self.open_hint = BodyLabel("Open one card to request preview in the Preview page.")
+        self.open_hint = BodyLabel("点击卡片中的“打开”后，可在“预览”页查看。")
         self.open_hint.setWordWrap(True)
 
         body_layout = QHBoxLayout()
@@ -155,10 +155,10 @@ class ViewerPage(BasePage):
         right_layout.setContentsMargins(0, 0, 0, 0)
         right_layout.setSpacing(8)
 
-        self.source_title_label = StrongBodyLabel("Source")
-        self.source_file_label = CaptionLabel("File: -")
+        self.source_title_label = StrongBodyLabel("数据源")
+        self.source_file_label = CaptionLabel("文件：-")
         self.source_file_label.setWordWrap(True)
-        self.source_status_label = CaptionLabel("Select one file card to inspect sources.")
+        self.source_status_label = CaptionLabel("请选择一个文件卡片以查看数据源。")
         self.source_status_label.setWordWrap(True)
 
         self.source_scroll_area = ScrollArea(right_panel)
@@ -186,7 +186,7 @@ class ViewerPage(BasePage):
     def _on_browse_clicked(self) -> None:
         folder = QFileDialog.getExistingDirectory(
             self,
-            "Select folder containing h5 files",
+            "选择包含 h5 文件的文件夹",
             self.path_input.text().strip() or str(Path.cwd()),
         )
         if folder:
@@ -200,8 +200,8 @@ class ViewerPage(BasePage):
         recursive = self.recursive_check.isChecked()
         self._clear_cards()
         self._clear_source_cards()
-        self.source_file_label.setText("File: -")
-        self.source_status_label.setText("Select one file card to inspect sources.")
+        self.source_file_label.setText("文件：-")
+        self.source_status_label.setText("请选择一个文件卡片以查看数据源。")
         self._set_scan_running(True)
 
         worker = _ScanWorker(folder=folder, recursive=recursive)
@@ -214,7 +214,7 @@ class ViewerPage(BasePage):
         self._set_scan_running(False)
         self.status_label.setText(error_message)
         InfoBar.error(
-            title="Scan failed",
+            title="扫描失败",
             content=error_message,
             duration=3000,
             parent=self,
@@ -225,14 +225,14 @@ class ViewerPage(BasePage):
         self._set_scan_running(False)
         path_list = [Path(path) for path in file_paths] if isinstance(file_paths, list) else []
         if not path_list:
-            self.status_label.setText("No h5 files found.")
-            self.open_hint.setText("No file cards available.")
+            self.status_label.setText("未找到 h5 文件。")
+            self.open_hint.setText("当前没有可用文件卡片。")
             return
 
         settings = load_settings()
         for file_path in path_list:
             mode_info = read_mode_info(file_path)
-            mode_name = str(mode_info.get("mode_name", "Unknown mode"))
+            mode_name = str(mode_info.get("mode_name", "未知模式"))
             thumbnail = create_thumbnail_from_h5(
                 file_path=file_path,
                 primary_dataset=settings.thumbnail_primary_dataset,
@@ -244,9 +244,9 @@ class ViewerPage(BasePage):
             self.cards_layout.addWidget(card)
 
         self.status_label.setText(
-            f"Scanned {len(path_list)} file(s) from: {folder_display}"
+            f"已扫描 {len(path_list)} 个文件，目录：{folder_display}"
         )
-        self.open_hint.setText("Open one card to request preview in the Preview page.")
+        self.open_hint.setText("点击卡片中的“打开”后，可在“预览”页查看。")
 
     def _set_scan_running(self, running: bool) -> None:
         self._scan_running = running
@@ -255,7 +255,7 @@ class ViewerPage(BasePage):
         self.path_input.setEnabled(not running)
         self.recursive_check.setEnabled(not running)
         if running:
-            self.status_label.setText("Scanning...")
+            self.status_label.setText("扫描中...")
 
     def _clear_cards(self) -> None:
         while self.cards_layout.count():
@@ -272,11 +272,11 @@ class ViewerPage(BasePage):
         self._mark_selected_source(selected_source)
         source_display = self._source_display_text(selected_source)
         self.open_hint.setText(
-            f"Selected source: {file_path} [{source_display}] "
-            "(click Open on a source card to preview)"
+            f"已选数据源：{file_path} [{source_display}] "
+            "（在数据源卡片点击“打开”可预览）"
         )
         self.status_label.setText(
-            f"Source ready: {Path(file_path).name} ({source_display})"
+            f"数据源就绪：{Path(file_path).name} ({source_display})"
         )
 
     def _on_dataset_card_open_clicked(
@@ -285,9 +285,9 @@ class ViewerPage(BasePage):
         self._mark_selected_dataset(source_path)
         self._clear_parameter_selection()
         self.sig_preview_requested.emit(file_path, source_path, source_kind)
-        self.open_hint.setText(f"Requested preview: {file_path} [{source_path}]")
+        self.open_hint.setText(f"已请求预览：{file_path} [{source_path}]")
         self.status_label.setText(
-            f"Opening in Preview: {Path(file_path).name} ({source_path})"
+            f"正在打开预览：{Path(file_path).name} ({source_path})"
         )
 
     def _on_parameter_item_open_clicked(
@@ -297,14 +297,14 @@ class ViewerPage(BasePage):
         self._mark_selected_parameter(source_path, attr_key)
         self.sig_preview_requested.emit(file_path, source_path, source_kind)
         source_display = f"{source_path}@{attr_key}"
-        self.open_hint.setText(f"Requested preview: {file_path} [{source_display}]")
+        self.open_hint.setText(f"已请求预览：{file_path} [{source_display}]")
         self.status_label.setText(
-            f"Opening in Preview: {Path(file_path).name} ({source_display})"
+            f"正在打开预览：{Path(file_path).name} ({source_display})"
         )
 
     def _refresh_source_panel(self, file_path: str) -> H5SelectableSource | None:
         self._current_source_file = file_path
-        self.source_file_label.setText(f"File: {Path(file_path).name}")
+        self.source_file_label.setText(f"文件：{Path(file_path).name}")
 
         try:
             sources = list_h5_selectable_sources(file_path)
@@ -312,7 +312,7 @@ class ViewerPage(BasePage):
             self._clear_source_cards()
             self.source_status_label.setText(str(exc))
             InfoBar.error(
-                title="Source scan failed",
+                title="数据源扫描失败",
                 content=str(exc),
                 duration=3500,
                 parent=self,
@@ -321,10 +321,10 @@ class ViewerPage(BasePage):
 
         if not sources:
             self._clear_source_cards()
-            self.source_status_label.setText("No sources found in selected file.")
+            self.source_status_label.setText("所选文件中未找到可用数据源。")
             InfoBar.warning(
-                title="No sources",
-                content="No dataset or parameter was found in this file.",
+                title="无可用数据源",
+                content="文件中未找到数据集或参数。",
                 duration=3000,
                 parent=self,
             )
@@ -338,8 +338,8 @@ class ViewerPage(BasePage):
         dataset_count = len([src for src in sources if src.kind == "dataset"])
         parameter_count = len(sources) - dataset_count
         self.source_status_label.setText(
-            f"Loaded {len(sources)} source(s): {dataset_count} dataset, "
-            f"{parameter_count} parameter."
+            f"已加载 {len(sources)} 个数据源：{dataset_count} 个数据集，"
+            f"{parameter_count} 个参数。"
         )
         return sources[default_index]
 
@@ -349,7 +349,7 @@ class ViewerPage(BasePage):
         sources: list[H5SelectableSource],
         cards: list[H5SourceCardData],
     ) -> None:
-        dataset_group = SettingCardGroup("Datasets", self.source_cards_container)
+        dataset_group = SettingCardGroup("数据集", self.source_cards_container)
         _configure_compact_setting_group(dataset_group)
         dataset_pairs = [
             (source, card_data)
@@ -373,10 +373,10 @@ class ViewerPage(BasePage):
                 dataset_group.addSettingCard(card)
                 self._dataset_cards.append(card)
         else:
-            dataset_group.addSettingCard(self._build_empty_section_widget("No datasets found."))
+            dataset_group.addSettingCard(self._build_empty_section_widget("未找到数据集。"))
         self.source_cards_layout.addWidget(dataset_group)
 
-        parameter_group = SettingCardGroup("Parameters", self.source_cards_container)
+        parameter_group = SettingCardGroup("参数", self.source_cards_container)
         _configure_compact_setting_group(parameter_group)
         parameter_groups = build_parameter_path_groups(cards)
         if parameter_groups:
@@ -390,7 +390,7 @@ class ViewerPage(BasePage):
                 parameter_group.addSettingCard(card)
                 self._parameter_group_cards.append(card)
         else:
-            parameter_group.addSettingCard(self._build_empty_section_widget("No parameters found."))
+            parameter_group.addSettingCard(self._build_empty_section_widget("未找到参数。"))
         self.source_cards_layout.addWidget(parameter_group)
 
     def _build_empty_section_widget(self, text: str) -> QWidget:
@@ -410,8 +410,8 @@ class ViewerPage(BasePage):
             return build_source_card_data(file_path, sources)
         except (FileNotFoundError, OSError, KeyError, ValueError) as exc:
             InfoBar.warning(
-                title="Source details degraded",
-                content=f"Using minimal source cards due to read error: {exc}",
+                title="数据源详情降级",
+                content=f"读取失败，已使用精简卡片：{exc}",
                 duration=3500,
                 parent=self,
             )
@@ -430,7 +430,7 @@ class ViewerPage(BasePage):
             value_kind=None,
             value_count=None,
             value_lines=[],
-            value_summary="Unavailable",
+            value_summary="不可用",
         )
 
     def _clear_source_cards(self) -> None:

@@ -57,7 +57,7 @@ class PreviewSessionController:
     def set_volume(self, volume: np.ndarray) -> np.ndarray:
         normalized = self._normalize_volume(volume)
         if normalized.shape[0] <= 0:
-            raise ValueError("Volume has no frames.")
+            raise ValueError("体数据没有帧。")
 
         self._volume = normalized
         self._current_page = 0
@@ -80,7 +80,7 @@ class PreviewSessionController:
 
     def reload_current(self, dataset_path: str | None = None) -> np.ndarray:
         if not self._current_file_path:
-            raise RuntimeError("No file is currently opened.")
+            raise RuntimeError("当前未打开任何文件。")
         return self.open_file(self._current_file_path, dataset_path=dataset_path)
 
     def set_page(self, page: int) -> int:
@@ -107,7 +107,7 @@ class PreviewSessionController:
     def _normalize_volume(volume: np.ndarray) -> np.ndarray:
         data = np.asarray(volume, dtype=np.float32)
         if data.ndim < 2:
-            raise ValueError("Dataset must have at least 2 dimensions.")
+            raise ValueError("数据集维度至少为 2。")
 
         if data.ndim == 2:
             return data[np.newaxis, ...]

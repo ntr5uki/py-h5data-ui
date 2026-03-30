@@ -8,12 +8,11 @@ def scan_h5_files(root_path: str | Path, recursive: bool = False) -> list[Path]:
 
     base = Path(root_path).expanduser()
     if not base.exists():
-        raise FileNotFoundError(f"Path does not exist: {base}")
+        raise FileNotFoundError(f"路径不存在：{base}")
     if not base.is_dir():
-        raise NotADirectoryError(f"Path is not a folder: {base}")
+        raise NotADirectoryError(f"路径不是文件夹：{base}")
 
     iterator = base.rglob("*") if recursive else base.glob("*")
     files = [path for path in iterator if path.is_file() and path.suffix.lower() == ".h5"]
     files.sort(key=lambda path: str(path).lower())
     return files
-

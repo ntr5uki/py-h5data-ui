@@ -75,15 +75,15 @@ class H5SourceCard(CardWidget):
 
         if self.source_data.kind == "dataset":
             if self.source_data.shape_text:
-                shape_label = CaptionLabel(f"shape: {self.source_data.shape_text}")
+                shape_label = CaptionLabel(f"形状：{self.source_data.shape_text}")
                 shape_label.setWordWrap(True)
                 text_layout.addWidget(shape_label)
             if self.source_data.dtype_text:
-                dtype_label = CaptionLabel(f"dtype: {self.source_data.dtype_text}")
+                dtype_label = CaptionLabel(f"类型：{self.source_data.dtype_text}")
                 dtype_label.setWordWrap(True)
                 text_layout.addWidget(dtype_label)
             if not self.source_data.shape_text and not self.source_data.dtype_text:
-                meta_label = CaptionLabel("dataset")
+                meta_label = CaptionLabel("数据集")
                 meta_label.setWordWrap(True)
                 text_layout.addWidget(meta_label)
         else:
@@ -98,7 +98,7 @@ class H5SourceCard(CardWidget):
 
         layout.addLayout(text_layout, 1)
 
-        open_button = TransparentPushButton(FIF.VIEW, "Open")
+        open_button = TransparentPushButton(FIF.VIEW, "打开")
         open_button.setMinimumWidth(64)
         open_button.clicked.connect(self._emit_open_source)
         layout.addWidget(open_button)

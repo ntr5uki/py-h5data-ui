@@ -41,7 +41,7 @@ class PreviewPage(BasePage):
     def __init__(self, parent=None) -> None:
         super().__init__(
             route_key="preview",
-            title="Preview",
+            title="预览",
             description="",
             parent=parent,
             show_header=False,
@@ -57,7 +57,7 @@ class PreviewPage(BasePage):
 
         self._build_ui()
         self._bind_shortcuts()
-        self._set_placeholder("Open one file from Viewer to start preview.")
+        self._set_placeholder("请先在“浏览”页打开一个文件开始预览。")
         self._sync_paging_controls()
 
     def _build_ui(self) -> None:
@@ -72,12 +72,12 @@ class PreviewPage(BasePage):
         self.transpose_toggle = SwitchButton(self.content_container)
         self.transpose_toggle.setChecked(False)
         self.transpose_toggle.checkedChanged.connect(self._on_transpose_changed)
-        display_toolbar.addWidget(CaptionLabel("Transpose", self.content_container))
+        display_toolbar.addWidget(CaptionLabel("转置", self.content_container))
         display_toolbar.addWidget(self.transpose_toggle)
 
-        display_toolbar.addWidget(CaptionLabel("Gray", self.content_container))
+        display_toolbar.addWidget(CaptionLabel("灰度", self.content_container))
         self.gray_mode_combo = ComboBox(self.content_container)
-        self.gray_mode_combo.addItems(["Auto", "Manual"])
+        self.gray_mode_combo.addItems(["自动", "手动"])
         self.gray_mode_combo.setCurrentIndex(0)
         self.gray_mode_combo.currentIndexChanged.connect(self._on_gray_mode_changed)
         display_toolbar.addWidget(self.gray_mode_combo)
@@ -98,7 +98,7 @@ class PreviewPage(BasePage):
         self.high_pct_spin.setFixedWidth(140)
         self.high_pct_spin.setEnabled(False)
 
-        self.apply_levels_button = PushButton("Apply", self.content_container)
+        self.apply_levels_button = PushButton("应用", self.content_container)
         self.apply_levels_button.setFixedWidth(60)
         self.apply_levels_button.setEnabled(False)
         self.apply_levels_button.clicked.connect(self._on_apply_levels)
@@ -111,8 +111,8 @@ class PreviewPage(BasePage):
 
         display_toolbar.addStretch(1)
 
-        self.prev_button = PushButton("Prev", self.content_container)
-        self.next_button = PushButton("Next", self.content_container)
+        self.prev_button = PushButton("上一页", self.content_container)
+        self.next_button = PushButton("下一页", self.content_container)
         self.prev_button.clicked.connect(self._on_prev_clicked)
         self.next_button.clicked.connect(self._on_next_clicked)
 
@@ -124,15 +124,15 @@ class PreviewPage(BasePage):
 
         display_toolbar.addWidget(self.prev_button)
         display_toolbar.addWidget(self.next_button)
-        display_toolbar.addWidget(CaptionLabel("Page", self.content_container))
+        display_toolbar.addWidget(CaptionLabel("页码", self.content_container))
         display_toolbar.addWidget(self.page_spinbox)
         display_toolbar.addWidget(self.page_total_label)
 
-        self.file_label = CaptionLabel("File: -", self.content_container)
+        self.file_label = CaptionLabel("文件：-", self.content_container)
         self.file_label.setWordWrap(True)
-        self.source_label = CaptionLabel("Source: -", self.content_container)
+        self.source_label = CaptionLabel("数据源：-", self.content_container)
         self.source_label.setWordWrap(True)
-        self.status_label = CaptionLabel("Idle", self.content_container)
+        self.status_label = CaptionLabel("空闲", self.content_container)
         self.status_label.setWordWrap(True)
 
         self.preview_stack = QStackedWidget(self.content_container)
@@ -180,22 +180,22 @@ class PreviewPage(BasePage):
         try:
             sources = list_h5_selectable_sources(file_path)
         except (FileNotFoundError, OSError) as exc:
-            self._on_preview_error(title="Scan failed", message=str(exc))
+            self._on_preview_error(title="扫描失败", message=str(exc))
             return
 
         if not sources:
-            self._set_placeholder("No datasets or parameters found in this file.")
-            self.status_label.setText("No sources found.")
-            self.file_label.setText(f"File: {Path(file_path)}")
-            self.source_label.setText("Source: -")
+            self._set_placeholder("文件中未找到数据集或参数。")
+            self.status_label.setText("未找到数据源。")
+            self.file_label.setText(f"文件：{Path(file_path)}")
+            self.source_label.setText("数据源：-")
             return
 
         default_idx = select_default_source_index(sources)
         if default_idx < 0:
-            self._set_placeholder("No selectable source found.")
-            self.status_label.setText("No selectable source found.")
-            self.file_label.setText(f"File: {Path(file_path)}")
-            self.source_label.setText("Source: -")
+            self._set_placeholder("未找到可选择的数据源。")
+            self.status_label.setText("未找到可选择的数据源。")
+            self.file_label.setText(f"文件：{Path(file_path)}")
+            self.source_label.setText("数据源：-")
             return
 
         source = sources[default_idx]
@@ -209,8 +209,9 @@ class PreviewPage(BasePage):
         self._current_source_path = source_path
         self._current_source_kind = source_kind
         self._manual_levels = None
-        self.file_label.setText(f"File: {Path(file_path)}")
-        self.source_label.setText(f"Source: [{source_kind}] {source_path}")
+        self.file_label.setText(f"文件：{Path(file_path)}")
+        source_kind_text = self._source_kind_text(source_kind)
+        self.source_label.setText(f"数据源：[{source_kind_text}] {source_path}")
 
         if source_kind == "parameter":
             self._render_parameter_placeholder(source_path)
@@ -219,22 +220,22 @@ class PreviewPage(BasePage):
         try:
             self._session.open_file(file_path, dataset_path=source_path)
         except (FileNotFoundError, KeyError, OSError, ValueError) as exc:
-            self._on_preview_error(title="Open failed", message=str(exc))
+            self._on_preview_error(title="打开失败", message=str(exc))
             return
 
         self._render_current_frame()
         self.status_label.setText(
-            f"Loaded {self._session.frame_count} frame(s) from {source_path}."
+            f"已从 {source_path} 加载 {self._session.frame_count} 帧。"
         )
 
     def _render_parameter_placeholder(self, source_path: str) -> None:
         self._session.clear_volume()
-        self._set_placeholder(f"Parameter preview not implemented.\n[P] {source_path}")
-        self.status_label.setText("Parameter selected (preview not available).")
+        self._set_placeholder(f"暂不支持参数预览。\n[参数] {source_path}")
+        self.status_label.setText("已选择参数（暂不支持预览）。")
         self._sync_paging_controls()
         InfoBar.info(
-            title="Parameter selected",
-            content="Parameter visualization is not yet implemented.",
+            title="已选择参数",
+            content="参数可视化暂未实现。",
             duration=3000,
             parent=self,
         )
@@ -295,7 +296,7 @@ class PreviewPage(BasePage):
     def _render_current_frame(self) -> None:
         frame = self._session.current_frame()
         if frame is None:
-            self._set_placeholder("No preview data.")
+            self._set_placeholder("无可预览数据。")
             self._sync_paging_controls()
             return
 
@@ -338,8 +339,8 @@ class PreviewPage(BasePage):
         high_pct = self.high_pct_spin.value()
         if low_pct >= high_pct:
             InfoBar.warning(
-                title="Invalid percentile",
-                content=f"Low ({low_pct}%) must be less than High ({high_pct}%).",
+                title="百分位无效",
+                content=f"低位 ({low_pct}%) 必须小于高位 ({high_pct}%)。",
                 duration=3000,
                 parent=self,
             )
@@ -353,8 +354,8 @@ class PreviewPage(BasePage):
         high_val = float(np.percentile(frame, high_pct))
         if low_val >= high_val:
             InfoBar.warning(
-                title="Constant frame",
-                content="Frame has constant values, falling back to Auto.",
+                title="常量帧",
+                content="当前帧数值恒定，已回退到自动灰度。",
                 duration=3000,
                 parent=self,
             )
@@ -382,3 +383,10 @@ class PreviewPage(BasePage):
     def _set_placeholder(self, message: str) -> None:
         self.placeholder_label.setText(message)
         self.preview_stack.setCurrentWidget(self.placeholder_widget)
+
+    def _source_kind_text(self, source_kind: str) -> str:
+        if source_kind == "dataset":
+            return "数据集"
+        if source_kind == "parameter":
+            return "参数"
+        return source_kind

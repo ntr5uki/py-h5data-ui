@@ -51,7 +51,7 @@ def list_h5_selectable_sources(file_path: str | Path) -> list[H5SelectableSource
     """
     path = Path(file_path)
     if not path.exists():
-        raise FileNotFoundError(f"File not found: {file_path}")
+        raise FileNotFoundError(f"文件不存在：{file_path}")
 
     datasets: list[H5SelectableSource] = []
     parameters: list[H5SelectableSource] = []
@@ -60,7 +60,7 @@ def list_h5_selectable_sources(file_path: str | Path) -> list[H5SelectableSource
         with h5py.File(path, "r") as f:
             _collect_sources(f, datasets, parameters)
     except Exception as e:
-        raise OSError(f"Failed to open H5 file: {file_path} - {e}") from e
+        raise OSError(f"打开 H5 文件失败：{file_path} - {e}") from e
 
     datasets.sort(key=lambda s: s.display_text)
     parameters.sort(key=lambda s: s.display_text)
@@ -80,7 +80,7 @@ def _collect_sources(
                 kind="parameter",
                 path=node_path,
                 attr_key=attr_key,
-                display_text=f"[P] {node_path}@{attr_key}",
+                display_text=f"[参数] {node_path}@{attr_key}",
             )
         )
 
@@ -94,7 +94,7 @@ def _collect_sources(
                     kind="dataset",
                     path=item_path,
                     attr_key=None,
-                    display_text=f"[D] {item_path}",
+                    display_text=f"[数据集] {item_path}",
                 )
             )
             for attr_key in item.attrs.keys():
@@ -103,7 +103,7 @@ def _collect_sources(
                         kind="parameter",
                         path=item_path,
                         attr_key=attr_key,
-                        display_text=f"[P] {item_path}@{attr_key}",
+                        display_text=f"[参数] {item_path}@{attr_key}",
                     )
                 )
         elif isinstance(item, h5py.Group):
