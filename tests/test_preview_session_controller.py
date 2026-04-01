@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,12 +7,7 @@ from pathlib import Path
 import h5py
 import numpy as np
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-SRC_DIR = PROJECT_ROOT / "src"
-if str(SRC_DIR) not in sys.path:
-    sys.path.insert(0, str(SRC_DIR))
-
-from py_h5_data_ui.controllers import PreviewSessionController
+from oct_h5_base.controllers import PreviewSessionController
 
 
 class PreviewSessionControllerTests(unittest.TestCase):

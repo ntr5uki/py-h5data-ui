@@ -1,22 +1,15 @@
 from __future__ import annotations
 
 import os
-import sys
 import unittest
-from pathlib import Path
 
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+os.environ["QT_QPA_PLATFORM"] = "offscreen"
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QFrame, QSizePolicy, QVBoxLayout, QWidget
 from qfluentwidgets import SettingCardGroup
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-SRC_DIR = PROJECT_ROOT / "src"
-if str(SRC_DIR) not in sys.path:
-    sys.path.insert(0, str(SRC_DIR))
-
-from py_h5_data_ui.pages.viewer_page import _configure_compact_setting_group
+from oct_h5_ctrlui.pages.viewer_page import _configure_compact_setting_group
 
 
 class ViewerLayoutSpacingTests(unittest.TestCase):

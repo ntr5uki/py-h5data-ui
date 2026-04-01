@@ -9,13 +9,19 @@
 1. 全量测试：
 
 ```bash
-uv run python -m unittest discover -s tests -v
+QT_QPA_PLATFORM=offscreen QT_QPA_PLATFORMTHEME='' uv run python -m unittest discover -s tests -v
 ```
 
 2. 单模块测试：
 
 ```bash
-uv run python -m unittest tests.test_preview_session_controller -v
+QT_QPA_PLATFORM=offscreen QT_QPA_PLATFORMTHEME='' uv run python -m unittest tests.test_preview_session_controller -v
+```
+
+3. 分层边界检查：
+
+```bash
+QT_QPA_PLATFORM=offscreen QT_QPA_PLATFORMTHEME='' uv run python -m unittest tests.test_layering_boundaries -v
 ```
 
 ## 当前测试覆盖重点
@@ -33,7 +39,7 @@ uv run python -m unittest tests.test_preview_session_controller -v
 ## 常见失败排查
 
 1. `ModuleNotFoundError`：
-确认已执行 `uv sync`，并用 `uv run` 启动测试。
+确认已执行 `uv sync`，并在仓库根目录运行测试命令。
 2. Qt 平台插件相关报错（无显示环境）：
 对 UI 测试启用 `QT_QPA_PLATFORM=offscreen`。
 3. H5 样例数据构造失败：
@@ -44,3 +50,4 @@ uv run python -m unittest tests.test_preview_session_controller -v
 1. 至少运行受影响模块测试。
 2. 合并前运行一次全量测试。
 3. 若变更涉及 UI 交互，补充最小手工冒烟记录（启动、扫描、打开预览）。
+4. 若变更涉及包边界，必须通过 `tests.test_layering_boundaries`。

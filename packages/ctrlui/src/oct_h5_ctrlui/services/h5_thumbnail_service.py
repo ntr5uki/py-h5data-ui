@@ -8,7 +8,11 @@ import numpy as np
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QImage, QPixmap, QTransform
 
-from .settings_service import DEFAULT_FALLBACK_DATASET, DEFAULT_PRIMARY_DATASET, normalize_dataset_path
+from oct_h5_base.services import (
+    DEFAULT_FALLBACK_DATASET,
+    DEFAULT_PRIMARY_DATASET,
+    normalize_dataset_path,
+)
 
 LOGGER = logging.getLogger(__name__)
 

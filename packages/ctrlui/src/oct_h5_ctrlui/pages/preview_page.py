@@ -25,8 +25,8 @@ from qfluentwidgets import (
     SwitchButton,
 )
 
-from py_h5_data_ui.controllers import PreviewSessionController
-from py_h5_data_ui.services import (
+from oct_h5_base.controllers import PreviewSessionController
+from oct_h5_base.services import (
     DEFAULT_VIEWER_DATASET,
     list_h5_selectable_sources,
     select_default_source_index,

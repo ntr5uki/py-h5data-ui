@@ -4,7 +4,7 @@ from pathlib import Path
 
 import numpy as np
 
-from py_h5_data_ui.services import (
+from oct_h5_base.services import (
     DEFAULT_VIEWER_DATASET,
     load_viewer_volume,
     normalize_dataset_path,

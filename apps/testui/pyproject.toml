@@ -1,0 +1,20 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "oct-h5-testui"
+version = "0.1.0"
+description = "Demo app for oct-h5-ctrlui"
+requires-python = ">=3.13"
+dependencies = ["oct-h5-ctrlui"]
+
+[project.scripts]
+oct-h5-testui = "oct_h5_testui.app:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/oct_h5_testui"]
+
+[[index]] 
+url = "https://mirrors.aliyun.com/pypi/simple/" 
+default = true

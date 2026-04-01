@@ -1,12 +1,6 @@
-from pathlib import Path
-import sys
-
-SRC_DIR = Path(__file__).resolve().parent / "src"
-if str(SRC_DIR) not in sys.path:
-    sys.path.insert(0, str(SRC_DIR))
-
-from py_h5_data_ui.app import run
+from oct_h5_testui.app import run
 
 
 if __name__ == "__main__":
+    # 约定通过 `uv run` 启动，依赖由 workspace 环境统一提供。
     raise SystemExit(run())

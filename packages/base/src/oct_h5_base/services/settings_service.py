@@ -6,7 +6,9 @@ from pathlib import Path
 
 DEFAULT_PRIMARY_DATASET = "/HD"
 DEFAULT_FALLBACK_DATASET = "/OCT"
-_SETTINGS_FILE = Path.home() / ".py_h5_data_ui" / "settings.json"
+_SETTINGS_FILE = Path.home() / ".oct_h5_ctrlui" / "settings.json"
+_LEGACY_SETTINGS_FILE_V2 = Path.home() / ".py850_ctrlui" / "settings.json"
+_LEGACY_SETTINGS_FILE = Path.home() / ".py_h5_data_ui" / "settings.json"
 
 
 @dataclass(slots=True)
@@ -42,11 +44,17 @@ def _to_dict(settings: UISettings) -> dict[str, str]:
 def load_settings() -> UISettings:
     """Load settings from user home. Return defaults if missing or invalid."""
 
-    if not _SETTINGS_FILE.exists():
+    target_file = _SETTINGS_FILE
+    if not target_file.exists():
+        if _LEGACY_SETTINGS_FILE_V2.exists():
+            target_file = _LEGACY_SETTINGS_FILE_V2
+        else:
+            target_file = _LEGACY_SETTINGS_FILE
+    if not target_file.exists():
         return UISettings()
 
     try:
-        payload = json.loads(_SETTINGS_FILE.read_text(encoding="utf-8"))
+        payload = json.loads(target_file.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return UISettings()
 
@@ -68,4 +76,3 @@ def save_settings(settings: UISettings) -> None:
         json.dumps(_to_dict(settings), ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
-

@@ -1,21 +1,14 @@
 from __future__ import annotations
 
 import os
-import sys
 import unittest
-from pathlib import Path
 
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+os.environ["QT_QPA_PLATFORM"] = "offscreen"
 
 from PySide6.QtWidgets import QApplication
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-SRC_DIR = PROJECT_ROOT / "src"
-if str(SRC_DIR) not in sys.path:
-    sys.path.insert(0, str(SRC_DIR))
-
-from py_h5_data_ui.services import ParameterAttrGroupData, ParameterGroupItemData
-from py_h5_data_ui.widgets import ParameterAttrGroupCard
+from oct_h5_base.services import ParameterAttrGroupData, ParameterGroupItemData
+from oct_h5_ctrlui.widgets import ParameterAttrGroupCard
 
 
 class ParameterAttrGroupCardTests(unittest.TestCase):

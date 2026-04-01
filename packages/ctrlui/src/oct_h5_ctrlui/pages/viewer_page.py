@@ -17,20 +17,19 @@ from qfluentwidgets import (
     StrongBodyLabel,
 )
 
-from py_h5_data_ui.services import (
+from oct_h5_base.services import (
     H5SelectableSource,
     H5SourceCardData,
     build_parameter_path_groups,
     build_source_card_data,
-    create_thumbnail_from_dataset,
-    create_thumbnail_from_h5,
     list_h5_selectable_sources,
     load_settings,
     read_mode_info,
     scan_h5_files,
     select_default_source_index,
 )
-from py_h5_data_ui.widgets import H5FileCard, H5SourceCard, ParameterAttrGroupCard
+from oct_h5_ctrlui.services import create_thumbnail_from_dataset, create_thumbnail_from_h5
+from oct_h5_ctrlui.widgets import H5FileCard, H5SourceCard, ParameterAttrGroupCard
 
 from .base_page import BasePage
 

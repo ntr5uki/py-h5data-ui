@@ -13,7 +13,8 @@ from qfluentwidgets import (
     TransparentPushButton,
 )
 
-from py_h5_data_ui.services import H5SourceCardData, create_default_thumbnail
+from oct_h5_base.services import H5SourceCardData
+from oct_h5_ctrlui.services import create_default_thumbnail
 
 
 class H5SourceCard(CardWidget):

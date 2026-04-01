@@ -4,7 +4,7 @@ from PySide6.QtWidgets import QApplication
 from qfluentwidgets import MSFluentWindow, NavigationItemPosition
 from qfluentwidgets import FluentIcon as FIF
 
-from py_h5_data_ui.pages import ConfigPage, HomePage, PreviewPage, ViewerPage
+from oct_h5_ctrlui.pages import ConfigPage, HomePage, PreviewPage, ViewerPage
 
 
 class MainWindow(MSFluentWindow):

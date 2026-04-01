@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import sys
-from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -29,30 +27,13 @@ class OctPlotterController:
                 )
                 self._image_plotter_cls = None
                 return
-            # Local dev fallback when octploter is available as sibling project.
-            project_root = Path(__file__).resolve().parents[3]
-            fallback_src = project_root.parent / "PY_fftploter" / "src"
-            if fallback_src.exists() and str(fallback_src) not in sys.path:
-                sys.path.append(str(fallback_src))
-            try:
-                from octploter import ImagePlotter
-            except ModuleNotFoundError as exc:
-                if exc.name and exc.name != "octploter":
-                    self._availability_error = (
-                        f"缺少 octploter 依赖：{exc.name}。"
-                        "请先安装 octploter 运行时依赖。"
-                    )
-                else:
-                    self._availability_error = (
-                        "未安装 octploter。请从内部 gitea 仓库安装 "
-                        "'octploter' 包。"
-                    )
-                self._image_plotter_cls = None
-                return
-            except Exception as exc:
-                self._availability_error = f"导入 octploter 失败：{exc}"
-                self._image_plotter_cls = None
-                return
+            # 约定通过包管理安装依赖，不在代码里做本地路径回退。
+            self._availability_error = (
+                "未安装 octploter。请从内部 gitea 仓库安装 "
+                "'octploter' 包。"
+            )
+            self._image_plotter_cls = None
+            return
         except Exception as exc:
             self._availability_error = f"导入 octploter 失败：{exc}"
             self._image_plotter_cls = None

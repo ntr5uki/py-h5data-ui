@@ -4,7 +4,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout
 from qfluentwidgets import BodyLabel, CaptionLabel, LineEdit, PrimaryPushButton, PushButton, StrongBodyLabel
 
-from py_h5_data_ui.services import (
+from oct_h5_base.services import (
     DEFAULT_FALLBACK_DATASET,
     DEFAULT_PRIMARY_DATASET,
     UISettings,

@@ -11,7 +11,7 @@ from qfluentwidgets import (
 )
 from qfluentwidgets import FluentIcon as FIF
 
-from py_h5_data_ui.services import ParameterAttrGroupData, ParameterGroupItemData
+from oct_h5_base.services import ParameterAttrGroupData, ParameterGroupItemData
 
 
 class ParameterGroupItemRow(QWidget):

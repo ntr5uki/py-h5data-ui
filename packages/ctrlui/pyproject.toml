@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "oct-h5-ctrlui"
+version = "0.1.0"
+description = "Reusable Qt/QFluentWidgets controls and pages"
+requires-python = ">=3.13"
+dependencies = [
+    "oct-h5-base",
+    "pyqtgraph>=0.14.0",
+    "pyside6>=6.10.2",
+    "pyside6-fluent-widgets>=1.11.1",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/oct_h5_ctrlui"]
+
+[[index]] 
+url = "https://mirrors.aliyun.com/pypi/simple/" 
+default = true

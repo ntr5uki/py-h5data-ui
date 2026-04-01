@@ -1,0 +1,20 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "oct-h5-base"
+version = "0.1.0"
+description = "Base library without Qt UI dependencies"
+requires-python = ">=3.13"
+dependencies = [
+    "h5py>=3.15.1",
+    "numpy>=2.3.3",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/oct_h5_base"]
+
+[[index]] 
+url = "https://mirrors.aliyun.com/pypi/simple/"
+default = true

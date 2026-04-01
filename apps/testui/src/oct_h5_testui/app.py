@@ -2,7 +2,7 @@ import sys
 
 from PySide6.QtWidgets import QApplication
 
-from py_h5_data_ui.main_window import MainWindow
+from oct_h5_ctrlui import MainWindow
 
 
 def run() -> int:
@@ -20,3 +20,7 @@ def run() -> int:
     if owns_app:
         return app.exec()
     return 0
+
+
+def main() -> int:
+    return run()

@@ -10,13 +10,13 @@
 
 ## 目录与职责
 
-1. `src/py_h5_data_ui/pages/`
+1. `packages/ctrlui/src/oct_h5_ctrlui/pages/`
 页面组装、事件绑定、状态展示，不承担数据解析和 I/O 细节。
-2. `src/py_h5_data_ui/services/`
+2. `packages/base/src/oct_h5_base/services/`
 H5 读取、扫描、可选 source 组织、设置持久化等纯业务能力。
-3. `src/py_h5_data_ui/controllers/`
+3. `packages/base/src/oct_h5_base/controllers/`
 跨页面或跨组件状态流转，例如预览会话和分页状态。
-4. `src/py_h5_data_ui/widgets/`
+4. `packages/ctrlui/src/oct_h5_ctrlui/widgets/`
 可复用 UI 组件，不耦合具体页面流程。
 
 ## 本地开发流程
@@ -36,7 +36,7 @@ uv run python main.py
 3. 执行测试：
 
 ```bash
-uv run python -m unittest discover -s tests -v
+QT_QPA_PLATFORM=offscreen QT_QPA_PLATFORMTHEME='' uv run python -m unittest discover -s tests -v
 ```
 
 ## 改动约定
@@ -45,10 +45,11 @@ uv run python -m unittest discover -s tests -v
 2. 异常处理尽量显式化，优先使用 `FileNotFoundError`、`KeyError`、`OSError`、`ValueError`。
 3. 对外接口补全类型注解。
 4. 保持函数短小，避免单函数承担多个职责。
+5. 分层约束必须成立：`base` 不可依赖 UI 包，`ctrlui` 不可依赖 `testui`。
 
 ## 配置与本地数据
 
-1. 用户配置文件：`~/.py_h5_data_ui/settings.json`
+1. 用户配置文件：`~/.oct_h5_ctrlui/settings.json`（兼容读取旧路径 `~/.py850_ctrlui/settings.json` 与 `~/.py_h5_data_ui/settings.json`）
 2. 仓库内不存储用户本地路径、机器特定凭据或密钥。
 
 ## 相关文档
